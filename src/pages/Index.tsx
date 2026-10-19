@@ -1,8 +1,17 @@
 import { FormEvent, ReactNode, useEffect, useRef, useState } from "react";
-import { ArrowUpRight, ChevronRight, Clock3, Instagram, Linkedin, Menu, Moon, Play, Search, Sun, X } from "lucide-react";
+import { ArrowUpRight, ChevronRight, Clock3, Menu, Moon, Play, Search, Sun, X, RefreshCw, Sparkles } from "lucide-react";
 import { Link } from "react-router-dom";
 import { BrandMark } from "@/components/BrandMark";
 import { articles, categories } from "@/data/content";
+
+type TimePeriod = "morning" | "afternoon" | "evening" | "night";
+const timeContent: Record<TimePeriod, { label: string; messages: string[]; suggestion: string }> = {
+  morning: { label: "Bom dia, mente curiosa", messages: ["Começa o dia a compreender algo que ontem parecia complicado.", "Cinco minutos de curiosidade podem ensinar-te algo inesperado.", "Uma nova pergunta pode mudar a forma como vês o mundo."], suggestion: "Experimenta começar por uma explicação curta." },
+  afternoon: { label: "Uma pausa para entender", messages: ["Há uma explicação por trás de quase tudo o que parece óbvio.", "Descobre a ciência escondida nas coisas que utilizas todos os dias.", "O que aprendeste hoje que pode mudar a tua perspetiva?"], suggestion: "Escolhe um tema e segue as pistas." },
+  evening: { label: "Boa noite, boas perguntas", messages: ["Antes de terminares o dia, descobre algo que nunca te explicaram bem.", "Uma pergunta interessante pode transformar uma noite comum.", "O mundo não mudou. Talvez tenhas acabado de o compreender melhor."], suggestion: "Há tempo para uma leitura com calma." },
+  night: { label: "Ainda acordado?", messages: ["Aproveita o silêncio para descobrir algo inesperado.", "Há perguntas que só aparecem quando tudo fica em silêncio.", "Uma última curiosidade antes de fechares o dia?"], suggestion: "Uma leitura curta pode ser a companhia certa." },
+};
+function currentPeriod(): TimePeriod { const hour = new Date().getHours(); if (hour >= 6 && hour < 12) return "morning"; if (hour >= 12 && hour < 18) return "afternoon"; if (hour >= 18 && hour < 22) return "evening"; return "night"; }
 
 const WA = "https://wa.me/5512997645146";
 const FACEBOOK_PAGE = "https://www.facebook.com/profile.php?id=100064152035520";
@@ -30,21 +39,18 @@ function Reveal({ children, className = "" }: { children: ReactNode; className?:
 
 function Header() {
   const [open, setOpen] = useState(false);
-  const [darkMode, setDarkMode] = useState(false);
+  const [darkMode, setDarkMode] = useState(() => window.localStorage.getItem("mfe-theme") === "dark");
   const links = [["01", "Explorar", "#explorar"], ["02", "Podcast", "#podcast"], ["03", "Sobre", "#sobre"], ["04", "Contacto", "#contacto"]];
-  const toggleDarkMode = () => {
-    const nextMode = !darkMode;
-    setDarkMode(nextMode);
-    document.documentElement.classList.toggle("dark-mode", nextMode);
-  };
+  useEffect(() => { document.documentElement.classList.toggle("dark-mode", darkMode); window.localStorage.setItem("mfe-theme", darkMode ? "dark" : "light"); }, [darkMode]);
+  const toggleDarkMode = () => setDarkMode((mode) => !mode);
   return <header className="site-header">
     <div className="container header-frame">
       <div className="header-meta"><span>ME FAÇAM ENTENDER</span><span>CONHECIMENTO PARA A VIDA REAL</span><span className="header-availability">ABERTO A NOVAS PERGUNTAS <i>✦</i></span></div>
       <div className="header-main"><a className="header-brand" href="#inicio" onClick={() => setOpen(false)}><BrandMark /><span className="header-brand-caption">EXPLICAÇÕES<br />SEM COMPLICAÇÃO</span></a>
         <nav className={`desktop-nav ${open ? "mobile-open" : ""}`} aria-label="Navegação principal">
           {links.map(([number, label, href]) => <a key={href} href={href} onClick={() => setOpen(false)}><small>{number}</small>{label}</a>)}
-          <a className="nav-search" href="#explorar" aria-label="Pesquisar conteúdos"><Search size={17} /></a>
-          <button className="theme-toggle" type="button" onClick={toggleDarkMode} aria-label={darkMode ? "Desativar modo escuro" : "Ativar modo escuro"} title={darkMode ? "Desativar modo escuro" : "Ativar modo escuro"}>{darkMode ? <Sun size={16} /> : <Moon size={16} />}</button>
+          <a className="nav-search" href="#pesquisa" aria-label="Pesquisar conteúdos"><Search size={17} /></a>
+          <button className="theme-toggle" type="button" onClick={toggleDarkMode} aria-pressed={darkMode} aria-label={darkMode ? "Desativar modo escuro" : "Ativar modo escuro"} title={darkMode ? "Desativar modo escuro" : "Ativar modo escuro"}>{darkMode ? <Sun size={16} /> : <Moon size={16} />}</button>
           <a className="button button--small" href="#participar" onClick={() => setOpen(false)}>Fazer uma pergunta <ArrowUpRight size={16} /></a>
         </nav>
         <button className="menu-button" aria-label={open ? "Fechar menu" : "Abrir menu"} aria-expanded={open} onClick={() => setOpen(!open)}>{open ? <X /> : <Menu />}</button>
@@ -71,9 +77,26 @@ function Hero() {
   return <section id="inicio" className="hero"><div className="container hero-grid"><div className="hero-copy"><p className="eyebrow">Uma plataforma para mentes curiosas <span>●</span></p><h1>O mundo é complexo.<br /><em>Entender</em> não precisa de ser.</h1><p className="hero-lede">Da ciência aos memes, das grandes ideias às pequenas curiosidades, explicamos o que precisas de saber de uma forma simples, interessante e sem complicações.</p><div className="hero-actions"><a className="button" href="#explorar">Começar a explorar <ArrowUpRight size={18} /></a><a className="text-link" href="#podcast"><span className="play-circle"><Play size={13} fill="currentColor" /></span> Conhecer o podcast</a></div></div><div className={`hero-art hero-art--${bannerPeriod}`} aria-label={`Composição visual sobre perguntas e descoberta, ambiente de ${bannerPeriod}`}><div className="orbit orbit--one" /><div className="orbit orbit--two" /><div className="question-card">?<small>uma boa pergunta<br />abre uma porta</small></div><div className="art-note art-note--top">IDEIA <span>↗</span></div><div className="art-note art-note--bottom">PENSAR<br /><strong>→</strong> ENTENDER</div><div className="sun-dot" /></div></div><div className="container hero-foot"><span>Explorar é o primeiro passo</span><span className="line" /><span>01 / 04</span></div></section>;
 }
 
+function ContextSection() {
+  const [period, setPeriod] = useState<TimePeriod>(currentPeriod);
+  const [messageIndex, setMessageIndex] = useState(() => Number(window.localStorage.getItem("mfe-message-index") || 0));
+  useEffect(() => { const timer = window.setInterval(() => setPeriod(currentPeriod()), 60000); return () => window.clearInterval(timer); }, []);
+  const content = timeContent[period];
+  const nextMessage = () => { const next = (messageIndex + 1) % content.messages.length; setMessageIndex(next); window.localStorage.setItem("mfe-message-index", String(next)); };
+  return <section className="context-section" aria-live="polite"><div className="container context-inner"><div><p className="eyebrow"><Sparkles size={14} /> {content.label}</p><h2>{content.messages[messageIndex % content.messages.length]}</h2><p>{content.suggestion} O conteúdo adapta-se ao teu horário local, sem alterar o tema que escolheste.</p></div><button className="button button--outline" type="button" onClick={nextMessage}><RefreshCw size={16} /> Outra mensagem</button></div></section>;
+}
+
+function SearchSection() {
+  const [query, setQuery] = useState("");
+  const [category, setCategory] = useState("Todas");
+  const filtered = articles.filter((article) => (category === "Todas" || article.category === category) && `${article.title} ${article.description} ${article.tags.join(" ")}`.toLowerCase().includes(query.toLowerCase()));
+  const categoryNames = ["Todas", ...Array.from(new Set(articles.map((article) => article.category)))];
+  return <section id="pesquisa" className="search-section"><div className="container"><div className="section-heading"><div><p className="eyebrow">Pesquisa local</p><h2>Encontra uma<br /><em>pergunta.</em></h2></div><p className="heading-note">Pesquisa apenas nos conteúdos disponíveis no projeto.</p></div><div className="search-controls"><label htmlFor="article-search">Pesquisar artigos<input id="article-search" value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Ex.: memória, inflação, internet..." /></label><label htmlFor="article-category">Categoria<select id="article-category" value={category} onChange={(event) => setCategory(event.target.value)}>{categoryNames.map((name) => <option key={name}>{name}</option>)}</select></label></div><div className="search-results">{filtered.map((article) => <Link className="search-result" to={`/artigo/${article.slug}`} key={article.slug}><span>{article.category}</span><b>{article.title}</b><small>{article.time} de leitura</small><ArrowUpRight size={17} /></Link>)}{!filtered.length && <p className="empty-result">Não encontrámos uma explicação com esses termos. Tenta uma palavra diferente.</p>}</div></div></section>;
+}
+
 function CategorySection() { return <section id="explorar" className="section categories-section"><div className="container"><div className="section-heading"><div><p className="eyebrow">Escolhe o teu caminho</p><h2>O que queres<br /><em>entender</em> hoje?</h2></div><p className="heading-note">Não há perguntas demasiado básicas.<br />Só respostas que ainda não encontrámos.</p></div><Reveal className="category-list">{categories.map(([number, title, desc]) => <a href="#artigos" className={`category-row category-row--${Number(number) % 2 ? "light" : "yellow"}`} key={number}><span className="category-number">{number}</span><span className="category-title">{title}</span><span className="category-desc">{desc}</span><ChevronRight className="category-arrow" size={22} /></a>)}</Reveal></div></section>; }
 
-function FeaturedArticles() { return <section id="artigos" className="section articles-section"><div className="container"><div className="section-heading section-heading--row"><div><p className="eyebrow">Da nossa mesa de trabalho</p><h2>Vale a pena<br /><em>entender.</em></h2></div><a className="text-link" href="#explorar">Ver todos os conteúdos <ArrowUpRight size={17} /></a></div><Reveal className="article-grid">{articles.map((article, i) => <Link to={`/artigo/${article.slug}`} className={`article-card article-card--${article.accent} ${i === 0 ? "article-card--featured" : ""}`} key={article.slug}><div className="article-image"><img src={article.image} alt={article.title} loading="lazy" width="720" height="480" /><span className="demo-label">Conteúdo demonstrativo</span></div><div className="article-info"><p className="article-category">{article.category}</p><h3>{article.title}</h3><p>{article.description}</p><span className="article-meta"><Clock3 size={14} /> {article.time} de leitura <ArrowUpRight size={15} /></span></div></Link>)}</Reveal></div></section>; }
+function FeaturedArticles() { return <section id="artigos" className="section articles-section"><div className="container"><div className="section-heading section-heading--row"><div><p className="eyebrow">Da nossa mesa de trabalho</p><h2>Vale a pena<br /><em>entender.</em></h2></div><a className="text-link" href="#explorar">Ver todos os conteúdos <ArrowUpRight size={17} /></a></div><Reveal className="article-grid">{articles.map((article, i) => <Link to={`/artigo/${article.slug}`} className={`article-card article-card--${article.accent} ${i === 0 ? "article-card--featured" : ""}`} key={article.slug}><div className="article-image"><img src={article.image} alt={article.title} loading="lazy" width="720" height="480" /></div><div className="article-info"><p className="article-category">{article.category}</p><h3>{article.title}</h3><p>{article.description}</p><span className="article-meta"><Clock3 size={14} /> {article.time} de leitura <ArrowUpRight size={15} /></span></div></Link>)}</Reveal></div></section>; }
 
 function PodcastSection() { return <section id="podcast" className="podcast-section"><div className="container podcast-grid"><div className="podcast-cover"><div className="cover-symbol"><BrandMark compact dark /></div><span>ME FAÇAM<br /><strong>ENTENDER</strong></span><div className="cover-mark">?</div></div><div className="podcast-copy"><p className="eyebrow eyebrow--yellow">Em preparação</p><h2>Boas perguntas<br /><em>merecem boas respostas.</em></h2><p>Conversas, explicações e ideias para compreender melhor os assuntos que despertam a nossa curiosidade.</p><div className="coming-soon"><span className="pulse-dot" /> Episódios a caminho <span>—</span> fica atento</div><div className="player-placeholder"><button aria-label="Reprodução indisponível" disabled><Play size={17} fill="currentColor" /></button><span>O reprodutor estará disponível quando existirem episódios.</span></div></div></div></section>; }
 
@@ -98,4 +121,4 @@ function ContactSection() { const [sent, setSent] = useState(false); const submi
 
 function Footer() { return <footer className="footer"><div className="container"><div className="footer-top"><BrandMark dark /><p>Uma plataforma para transformar<br />informação em compreensão.</p><div className="footer-links"><div><b>Explorar</b><a href="#artigos">Artigos</a><a href="#explorar">Categorias</a><a href="#podcast">Podcast</a></div><div><b>Seguir</b><a href={FACEBOOK_PAGE} target="_blank" rel="noreferrer">Página no Facebook</a><a href={FACEBOOK_CREATOR} target="_blank" rel="noreferrer">Perfil de Derkeven</a><a href={WA} target="_blank" rel="noreferrer">WhatsApp</a></div></div></div><div className="footer-bottom"><span>© {new Date().getFullYear()} Me Façam Entender</span><span>Menos confusão. <strong>Mais compreensão.</strong></span><span>Privacidade · Direitos de autor</span></div></div></footer>; }
 
-export default function Index() { return <><Header /><main><Hero /><CategorySection /><FeaturedArticles /><PodcastSection /><CultureSection /><HowSection /><AboutSection /><QuestionForm /><ContactSection /><section className="newsletter"><div className="container newsletter-inner"><div><p className="eyebrow">Em breve</p><h2>Aprende algo novo.<br /><em>Entende algo melhor.</em></h2></div><p>Curiosidades, explicações e ideias interessantes para descobrires algo novo.<br /><span>Newsletter disponível numa próxima fase.</span></p></div></section></main><Footer /></>; }
+export default function Index() { return <><Header /><main><Hero /><ContextSection /><CategorySection /><FeaturedArticles /><SearchSection /><PodcastSection /><CultureSection /><HowSection /><AboutSection /><QuestionForm /><ContactSection /><section className="newsletter"><div className="container newsletter-inner"><div><p className="eyebrow">Em breve</p><h2>Aprende algo novo.<br /><em>Entende algo melhor.</em></h2></div><p>Curiosidades, explicações e ideias interessantes para descobrires algo novo.<br /><span>Newsletter disponível numa próxima fase.</span></p></div></section></main><Footer /></>; }

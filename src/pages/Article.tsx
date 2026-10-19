@@ -1,10 +1,24 @@
-import { ArrowLeft, ArrowUpRight, Clock3 } from "lucide-react";
+import { ArrowLeft, ArrowUpRight, Clock3, Lightbulb, Sparkles } from "lucide-react";
 import { Link, useParams } from "react-router-dom";
 import { BrandMark } from "@/components/BrandMark";
 import { articles, getArticle } from "@/data/content";
 
 export default function Article() {
-  const { slug } = useParams(); const article = getArticle(slug || "");
+  const { slug } = useParams();
+  const article = getArticle(slug || "");
   if (!article) return <main className="not-found"><BrandMark /><h1>Este artigo ainda não existe.</h1><Link to="/">Voltar ao início</Link></main>;
-  return <><header className="article-header"><Link to="/"><BrandMark /></Link><Link className="text-link" to="/"><ArrowLeft size={16} /> Voltar à exploração</Link></header><main className="article-page"><div className="article-hero"><p className="eyebrow">{article.category} <span>·</span> Conteúdo demonstrativo</p><h1>{article.title}</h1><p className="article-lede">{article.description}</p><span className="article-meta"><Clock3 size={14} /> {article.time} de leitura</span></div><img className="article-cover" src={article.image} alt={article.title} width="1180" height="470" /><article className="article-body"><p className="dropcap">Este é um conteúdo demonstrativo criado para mostrar como a Me Façam Entender transforma assuntos complexos em explicações claras, interessantes e acessíveis.</p><h2>Comecemos pelo princípio</h2><p>Antes de procurar respostas, é importante perceber a pergunta. Muitas vezes usamos palavras e conceitos no dia a dia sem parar para entender o que significam. É aí que começa uma boa explicação: com contexto, exemplos e espaço para pensar.</p><div className="analogy"><b>Uma forma simples de pensar</b><p>Imagina este assunto como uma cidade. Não precisamos de conhecer todas as ruas para perceber o mapa — começamos pelos pontos de referência e ligamos as ideias principais.</p></div><h2>Em poucas palavras</h2><ul><li>As perguntas são o ponto de partida.</li><li>O contexto ajuda-nos a interpretar a informação.</li><li>Uma boa analogia torna uma ideia difícil mais próxima.</li></ul><div className="sources"><b>Fontes e referências</b><p>As referências serão adicionadas quando este conteúdo demonstrativo for substituído por um artigo publicado.</p></div></article><div className="related"><div><p className="eyebrow">Continua a explorar</p><h2>Mais coisas que<br /><em>valem entender.</em></h2></div><div>{articles.filter((item) => item.slug !== article.slug).slice(0, 2).map((item) => <Link className="related-link" to={`/artigo/${item.slug}`} key={item.slug}><span>{item.category}</span><b>{item.title}</b><ArrowUpRight size={18} /></Link>)}</div></div></main></>;
+  const related = articles.filter((item) => item.slug !== article.slug && item.tags.some((tag) => article.tags.includes(tag))).slice(0, 2);
+  return <>
+    <header className="article-header"><Link to="/"><BrandMark /></Link><Link className="text-link" to="/"><ArrowLeft size={16} /> Voltar à exploração</Link></header>
+    <main className="article-page">
+      <div className="article-hero"><p className="eyebrow">{article.category} <span>·</span> Explicação original</p><h1>{article.title}</h1><p className="article-lede">{article.description}</p><span className="article-meta"><Clock3 size={14} /> {article.time} de leitura</span></div>
+      <figure className="article-cover-wrap"><img className="article-cover" src={article.image} alt={`Ilustração sobre ${article.title}`} width="1200" height="760" /><figcaption>Uma ideia clara começa por uma boa pergunta.</figcaption></figure>
+      <article className="article-body"><p className="dropcap">{article.intro}</p>{article.sections.map((section) => <section key={section.title}><h2>{section.title}</h2>{section.paragraphs.map((paragraph) => <p key={paragraph}>{paragraph}</p>)}</section>)}
+        <aside className="analogy"><b><Lightbulb size={16} /> Uma ideia para levar contigo</b><p>{article.curiosity}</p></aside>
+        <section className="takeaway"><h2>O que deves reter</h2><ul>{article.takeaway.map((item) => <li key={item}>{item}</li>)}</ul></section>
+        <div className="sources"><b>Fontes e referências</b>{article.sources.map((item) => <a href={item.url} target="_blank" rel="noreferrer" key={item.url}>{item.label} <ArrowUpRight size={14} /></a>)}</div>
+      </article>
+      <div className="related"><div><p className="eyebrow"><Sparkles size={14} /> Aprende a seguir</p><h2>Mais coisas que<br /><em>valem entender.</em></h2></div><div>{(related.length ? related : articles.filter((item) => item.slug !== article.slug).slice(0, 2)).map((item) => <Link className="related-link" to={`/artigo/${item.slug}`} key={item.slug}><span>{item.category}</span><b>{item.title}</b><ArrowUpRight size={18} /></Link>)}</div></div>
+    </main>
+  </>;
 }
