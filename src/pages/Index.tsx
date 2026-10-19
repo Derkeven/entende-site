@@ -2,6 +2,7 @@ import { FormEvent, ReactNode, useEffect, useRef, useState } from "react";
 import { ArrowUpRight, ChevronRight, Clock3, Menu, Moon, Play, Search, Sun, X, RefreshCw, Sparkles } from "lucide-react";
 import { Link } from "react-router-dom";
 import { BrandMark } from "@/components/BrandMark";
+import { useTheme } from "@/components/ThemeProvider";
 import { articles, categories } from "@/data/content";
 
 type TimePeriod = "morning" | "afternoon" | "evening" | "night";
@@ -39,10 +40,9 @@ function Reveal({ children, className = "" }: { children: ReactNode; className?:
 
 function Header() {
   const [open, setOpen] = useState(false);
-  const [darkMode, setDarkMode] = useState(() => window.localStorage.getItem("mfe-theme") === "dark");
+  const { theme, toggleTheme } = useTheme();
+  const darkMode = theme === "dark";
   const links = [["01", "Explorar", "#explorar"], ["02", "Modo Quiz", "/modo-quiz"], ["03", "Podcast", "#podcast"], ["04", "Sobre", "#sobre"], ["05", "Contacto", "#contacto"]];
-  useEffect(() => { document.documentElement.classList.toggle("dark-mode", darkMode); window.localStorage.setItem("mfe-theme", darkMode ? "dark" : "light"); }, [darkMode]);
-  const toggleDarkMode = () => setDarkMode((mode) => !mode);
   return <header className="site-header">
     <div className="container header-frame">
       <div className="header-meta"><span>ME FAÇAM ENTENDER</span><span>CONHECIMENTO PARA A VIDA REAL</span><span className="header-availability">ABERTO A NOVAS PERGUNTAS <i>✦</i></span></div>
@@ -50,7 +50,7 @@ function Header() {
         <nav className={`desktop-nav ${open ? "mobile-open" : ""}`} aria-label="Navegação principal">
           {links.map(([number, label, href]) => <a key={href} href={href} onClick={() => setOpen(false)}><small>{number}</small>{label}</a>)}
           <a className="nav-search" href="#pesquisa" aria-label="Pesquisar conteúdos"><Search size={17} /></a>
-          <button className="theme-toggle" type="button" onClick={toggleDarkMode} aria-pressed={darkMode} aria-label={darkMode ? "Desativar modo escuro" : "Ativar modo escuro"} title={darkMode ? "Desativar modo escuro" : "Ativar modo escuro"}>{darkMode ? <Sun size={16} /> : <Moon size={16} />}</button>
+          <button className="theme-toggle" type="button" onClick={toggleTheme} aria-pressed={darkMode} aria-label={darkMode ? "Desativar modo escuro" : "Ativar modo escuro"} title={darkMode ? "Desativar modo escuro" : "Ativar modo escuro"}>{darkMode ? <Sun size={16} /> : <Moon size={16} />}</button>
           <a className="button button--small" href="#participar" onClick={() => setOpen(false)}>Fazer uma pergunta <ArrowUpRight size={16} /></a>
         </nav>
         <button className="menu-button" aria-label={open ? "Fechar menu" : "Abrir menu"} aria-expanded={open} onClick={() => setOpen(!open)}>{open ? <X /> : <Menu />}</button>
