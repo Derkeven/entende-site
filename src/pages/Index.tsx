@@ -10,15 +10,18 @@ const FACEBOOK_CREATOR = "https://www.facebook.com/DerkevenFeliz";
 
 function Header() {
   const [open, setOpen] = useState(false);
-  const links = [["Explorar", "#explorar"], ["Podcast", "#podcast"], ["Sobre", "#sobre"], ["Contacto", "#contacto"]];
+  const links = [["01", "Explorar", "#explorar"], ["02", "Podcast", "#podcast"], ["03", "Sobre", "#sobre"], ["04", "Contacto", "#contacto"]];
   return <header className="site-header">
-    <div className="container header-inner"><a href="#inicio" onClick={() => setOpen(false)}><BrandMark /></a>
-      <nav className={`desktop-nav ${open ? "mobile-open" : ""}`} aria-label="Navegação principal">
-        <a href="#inicio" onClick={() => setOpen(false)}>Início</a>{links.map(([label, href]) => <a key={href} href={href} onClick={() => setOpen(false)}>{label}</a>)}
-        <a className="nav-search" href="#explorar" aria-label="Pesquisar conteúdos"><Search size={17} /></a>
-        <a className="button button--small" href="#participar" onClick={() => setOpen(false)}>Quero entender <ArrowUpRight size={16} /></a>
-      </nav>
-      <button className="menu-button" aria-label={open ? "Fechar menu" : "Abrir menu"} aria-expanded={open} onClick={() => setOpen(!open)}>{open ? <X /> : <Menu />}</button>
+    <div className="container header-frame">
+      <div className="header-meta"><span>ME FAÇAM ENTENDER</span><span>CONHECIMENTO PARA A VIDA REAL</span><span className="header-availability">ABERTO A NOVAS PERGUNTAS <i>✦</i></span></div>
+      <div className="header-main"><a className="header-brand" href="#inicio" onClick={() => setOpen(false)}><BrandMark /><span className="header-brand-caption">EXPLICAÇÕES<br />SEM COMPLICAÇÃO</span></a>
+        <nav className={`desktop-nav ${open ? "mobile-open" : ""}`} aria-label="Navegação principal">
+          {links.map(([number, label, href]) => <a key={href} href={href} onClick={() => setOpen(false)}><small>{number}</small>{label}</a>)}
+          <a className="nav-search" href="#explorar" aria-label="Pesquisar conteúdos"><Search size={17} /></a>
+          <a className="button button--small" href="#participar" onClick={() => setOpen(false)}>Fazer uma pergunta <ArrowUpRight size={16} /></a>
+        </nav>
+        <button className="menu-button" aria-label={open ? "Fechar menu" : "Abrir menu"} aria-expanded={open} onClick={() => setOpen(!open)}>{open ? <X /> : <Menu />}</button>
+      </div>
     </div>
   </header>;
 }
