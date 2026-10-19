@@ -1,4 +1,4 @@
-import { FormEvent, useState } from "react";
+import { FormEvent, useEffect, useState } from "react";
 import { ArrowUpRight, ChevronRight, Clock3, Instagram, Linkedin, Menu, Moon, Play, Search, Sun, X } from "lucide-react";
 import { Link } from "react-router-dom";
 import { BrandMark } from "@/components/BrandMark";
@@ -33,7 +33,23 @@ function Header() {
   </header>;
 }
 
-function Hero() { return <section id="inicio" className="hero"><div className="container hero-grid"><div className="hero-copy"><p className="eyebrow">Uma plataforma para mentes curiosas <span>●</span></p><h1>O mundo é complexo.<br /><em>Entender</em> não precisa de ser.</h1><p className="hero-lede">Da ciência aos memes, das grandes ideias às pequenas curiosidades, explicamos o que precisas de saber de uma forma simples, interessante e sem complicações.</p><div className="hero-actions"><a className="button" href="#explorar">Começar a explorar <ArrowUpRight size={18} /></a><a className="text-link" href="#podcast"><span className="play-circle"><Play size={13} fill="currentColor" /></span> Conhecer o podcast</a></div></div><div className="hero-art" aria-label="Composição visual sobre perguntas e descoberta"><div className="orbit orbit--one" /><div className="orbit orbit--two" /><div className="question-card">?<small>uma boa pergunta<br />abre uma porta</small></div><div className="art-note art-note--top">IDEIA <span>↗</span></div><div className="art-note art-note--bottom">PENSAR<br /><strong>→</strong> ENTENDER</div><div className="sun-dot" /></div></div><div className="container hero-foot"><span>Explorar é o primeiro passo</span><span className="line" /><span>01 / 04</span></div></section>; }
+function Hero() {
+  const getBannerPeriod = () => {
+    const hour = new Date().getHours();
+    if (hour >= 6 && hour < 12) return "morning";
+    if (hour >= 12 && hour < 18) return "afternoon";
+    if (hour >= 18 && hour < 22) return "evening";
+    return "night";
+  };
+  const [bannerPeriod, setBannerPeriod] = useState(getBannerPeriod);
+
+  useEffect(() => {
+    const timer = window.setInterval(() => setBannerPeriod(getBannerPeriod()), 60000);
+    return () => window.clearInterval(timer);
+  }, []);
+
+  return <section id="inicio" className="hero"><div className="container hero-grid"><div className="hero-copy"><p className="eyebrow">Uma plataforma para mentes curiosas <span>●</span></p><h1>O mundo é complexo.<br /><em>Entender</em> não precisa de ser.</h1><p className="hero-lede">Da ciência aos memes, das grandes ideias às pequenas curiosidades, explicamos o que precisas de saber de uma forma simples, interessante e sem complicações.</p><div className="hero-actions"><a className="button" href="#explorar">Começar a explorar <ArrowUpRight size={18} /></a><a className="text-link" href="#podcast"><span className="play-circle"><Play size={13} fill="currentColor" /></span> Conhecer o podcast</a></div></div><div className={`hero-art hero-art--${bannerPeriod}`} aria-label={`Composição visual sobre perguntas e descoberta, ambiente de ${bannerPeriod}`}><div className="orbit orbit--one" /><div className="orbit orbit--two" /><div className="question-card">?<small>uma boa pergunta<br />abre uma porta</small></div><div className="art-note art-note--top">IDEIA <span>↗</span></div><div className="art-note art-note--bottom">PENSAR<br /><strong>→</strong> ENTENDER</div><div className="sun-dot" /></div></div><div className="container hero-foot"><span>Explorar é o primeiro passo</span><span className="line" /><span>01 / 04</span></div></section>;
+}
 
 function CategorySection() { return <section id="explorar" className="section categories-section"><div className="container"><div className="section-heading"><div><p className="eyebrow">Escolhe o teu caminho</p><h2>O que queres<br /><em>entender</em> hoje?</h2></div><p className="heading-note">Não há perguntas demasiado básicas.<br />Só respostas que ainda não encontrámos.</p></div><div className="category-list">{categories.map(([number, title, desc]) => <a href="#artigos" className={`category-row category-row--${Number(number) % 2 ? "light" : "yellow"}`} key={number}><span className="category-number">{number}</span><span className="category-title">{title}</span><span className="category-desc">{desc}</span><ChevronRight className="category-arrow" size={22} /></a>)}</div></div></section>; }
 
