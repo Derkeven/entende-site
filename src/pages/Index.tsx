@@ -1,4 +1,4 @@
-import { FormEvent, useEffect, useState } from "react";
+import { FormEvent, ReactNode, useEffect, useRef, useState } from "react";
 import { ArrowUpRight, ChevronRight, Clock3, Instagram, Linkedin, Menu, Moon, Play, Search, Sun, X } from "lucide-react";
 import { Link } from "react-router-dom";
 import { BrandMark } from "@/components/BrandMark";
@@ -7,6 +7,26 @@ import { articles, categories } from "@/data/content";
 const WA = "https://wa.me/5512997645146";
 const FACEBOOK_PAGE = "https://www.facebook.com/profile.php?id=100064152035520";
 const FACEBOOK_CREATOR = "https://www.facebook.com/DerkevenFeliz";
+
+function Reveal({ children, className = "" }: { children: ReactNode; className?: string }) {
+  const ref = useRef<HTMLDivElement>(null);
+  const [visible, setVisible] = useState(false);
+
+  useEffect(() => {
+    const element = ref.current;
+    if (!element) return;
+    const observer = new IntersectionObserver(([entry]) => {
+      if (entry.isIntersecting) {
+        setVisible(true);
+        observer.disconnect();
+      }
+    }, { threshold: 0.12 });
+    observer.observe(element);
+    return () => observer.disconnect();
+  }, []);
+
+  return <div ref={ref} className={`reveal ${visible ? "reveal--visible" : ""} ${className}`}>{children}</div>;
+}
 
 function Header() {
   const [open, setOpen] = useState(false);
@@ -51,15 +71,24 @@ function Hero() {
   return <section id="inicio" className="hero"><div className="container hero-grid"><div className="hero-copy"><p className="eyebrow">Uma plataforma para mentes curiosas <span>●</span></p><h1>O mundo é complexo.<br /><em>Entender</em> não precisa de ser.</h1><p className="hero-lede">Da ciência aos memes, das grandes ideias às pequenas curiosidades, explicamos o que precisas de saber de uma forma simples, interessante e sem complicações.</p><div className="hero-actions"><a className="button" href="#explorar">Começar a explorar <ArrowUpRight size={18} /></a><a className="text-link" href="#podcast"><span className="play-circle"><Play size={13} fill="currentColor" /></span> Conhecer o podcast</a></div></div><div className={`hero-art hero-art--${bannerPeriod}`} aria-label={`Composição visual sobre perguntas e descoberta, ambiente de ${bannerPeriod}`}><div className="orbit orbit--one" /><div className="orbit orbit--two" /><div className="question-card">?<small>uma boa pergunta<br />abre uma porta</small></div><div className="art-note art-note--top">IDEIA <span>↗</span></div><div className="art-note art-note--bottom">PENSAR<br /><strong>→</strong> ENTENDER</div><div className="sun-dot" /></div></div><div className="container hero-foot"><span>Explorar é o primeiro passo</span><span className="line" /><span>01 / 04</span></div></section>;
 }
 
-function CategorySection() { return <section id="explorar" className="section categories-section"><div className="container"><div className="section-heading"><div><p className="eyebrow">Escolhe o teu caminho</p><h2>O que queres<br /><em>entender</em> hoje?</h2></div><p className="heading-note">Não há perguntas demasiado básicas.<br />Só respostas que ainda não encontrámos.</p></div><div className="category-list">{categories.map(([number, title, desc]) => <a href="#artigos" className={`category-row category-row--${Number(number) % 2 ? "light" : "yellow"}`} key={number}><span className="category-number">{number}</span><span className="category-title">{title}</span><span className="category-desc">{desc}</span><ChevronRight className="category-arrow" size={22} /></a>)}</div></div></section>; }
+function CategorySection() { return <section id="explorar" className="section categories-section"><div className="container"><div className="section-heading"><div><p className="eyebrow">Escolhe o teu caminho</p><h2>O que queres<br /><em>entender</em> hoje?</h2></div><p className="heading-note">Não há perguntas demasiado básicas.<br />Só respostas que ainda não encontrámos.</p></div><Reveal className="category-list">{categories.map(([number, title, desc]) => <a href="#artigos" className={`category-row category-row--${Number(number) % 2 ? "light" : "yellow"}`} key={number}><span className="category-number">{number}</span><span className="category-title">{title}</span><span className="category-desc">{desc}</span><ChevronRight className="category-arrow" size={22} /></a>)}</Reveal></div></section>; }
 
-function FeaturedArticles() { return <section id="artigos" className="section articles-section"><div className="container"><div className="section-heading section-heading--row"><div><p className="eyebrow">Da nossa mesa de trabalho</p><h2>Vale a pena<br /><em>entender.</em></h2></div><a className="text-link" href="#explorar">Ver todos os conteúdos <ArrowUpRight size={17} /></a></div><div className="article-grid">{articles.map((article, i) => <Link to={`/artigo/${article.slug}`} className={`article-card article-card--${article.accent} ${i === 0 ? "article-card--featured" : ""}`} key={article.slug}><div className="article-image"><img src={article.image} alt={article.title} loading="lazy" width="720" height="480" /><span className="demo-label">Conteúdo demonstrativo</span></div><div className="article-info"><p className="article-category">{article.category}</p><h3>{article.title}</h3><p>{article.description}</p><span className="article-meta"><Clock3 size={14} /> {article.time} de leitura <ArrowUpRight size={15} /></span></div></Link>)}</div></div></section>; }
+function FeaturedArticles() { return <section id="artigos" className="section articles-section"><div className="container"><div className="section-heading section-heading--row"><div><p className="eyebrow">Da nossa mesa de trabalho</p><h2>Vale a pena<br /><em>entender.</em></h2></div><a className="text-link" href="#explorar">Ver todos os conteúdos <ArrowUpRight size={17} /></a></div><Reveal className="article-grid">{articles.map((article, i) => <Link to={`/artigo/${article.slug}`} className={`article-card article-card--${article.accent} ${i === 0 ? "article-card--featured" : ""}`} key={article.slug}><div className="article-image"><img src={article.image} alt={article.title} loading="lazy" width="720" height="480" /><span className="demo-label">Conteúdo demonstrativo</span></div><div className="article-info"><p className="article-category">{article.category}</p><h3>{article.title}</h3><p>{article.description}</p><span className="article-meta"><Clock3 size={14} /> {article.time} de leitura <ArrowUpRight size={15} /></span></div></Link>)}</Reveal></div></section>; }
 
 function PodcastSection() { return <section id="podcast" className="podcast-section"><div className="container podcast-grid"><div className="podcast-cover"><div className="cover-symbol"><BrandMark compact dark /></div><span>ME FAÇAM<br /><strong>ENTENDER</strong></span><div className="cover-mark">?</div></div><div className="podcast-copy"><p className="eyebrow eyebrow--yellow">Em preparação</p><h2>Boas perguntas<br /><em>merecem boas respostas.</em></h2><p>Conversas, explicações e ideias para compreender melhor os assuntos que despertam a nossa curiosidade.</p><div className="coming-soon"><span className="pulse-dot" /> Episódios a caminho <span>—</span> fica atento</div><div className="player-placeholder"><button aria-label="Reprodução indisponível" disabled><Play size={17} fill="currentColor" /></button><span>O reprodutor estará disponível quando existirem episódios.</span></div></div></div></section>; }
 
 function CultureSection() { return <section className="culture-section"><div className="container culture-inner"><div><p className="eyebrow">Contexto para o scroll</p><h2>A internet também<br /><em>precisa de explicação.</em></h2></div><div className="culture-copy"><p>Memes, tendências e expressões populares não aparecem do nada. Aqui, seguimos as pistas para perceber como a cultura digital reflete a forma como pensamos e vivemos.</p><a href="#artigos" className="button button--outline">Explorar cultura digital <ArrowUpRight size={17} /></a></div></div></section>; }
 
-function HowSection() { return <section className="section how-section"><div className="container how-grid"><div><p className="eyebrow">Desmontar para compreender</p><h2>Como<br /><em>funciona?</em></h2><p className="how-intro">Explicações visuais, passo a passo, para aquelas coisas que sempre quiseste perceber.</p><a href="#artigos" className="text-link">Ver explicações <ArrowUpRight size={17} /></a></div><div className="steps-visual"><div className="step step--active"><b>01</b><span>PERGUNTA</span><strong>O que queremos saber?</strong></div><div className="step"><b>02</b><span>INVESTIGAR</span><strong>Seguimos as pistas.</strong></div><div className="step"><b>03</b><span>LIGAR</span><strong>Juntamos as peças.</strong></div><div className="step"><b>04</b><span>ENTENDER</span><strong>Agora faz sentido.</strong></div></div></div></section>; }
+function HowSection() {
+  const [expandedStep, setExpandedStep] = useState<string | null>(null);
+  const steps = [
+    ["01", "PERGUNTA", "O que queremos saber?", "As perguntas são o ponto de partida para qualquer explicação."],
+    ["02", "INVESTIGAR", "Seguimos as pistas.", "O contexto ajuda-nos a interpretar a informação."],
+    ["03", "LIGAR", "Juntamos as peças.", "Uma boa analogia torna uma ideia difícil mais próxima."],
+    ["04", "ENTENDER", "Agora faz sentido.", "A complexidade transforma-se numa ideia clara e acessível."]
+  ];
+  return <section className="section how-section"><div className="container how-grid"><div><p className="eyebrow">Desmontar para compreender</p><h2>Como<br /><em>funciona?</em></h2><p className="how-intro">Explicações visuais, passo a passo, para aquelas coisas que sempre quiseste perceber.</p><a href="#artigos" className="text-link">Ver explicações <ArrowUpRight size={17} /></a></div><div className="steps-visual">{steps.map(([number, label, title, detail]) => { const isExpanded = expandedStep === number; return <div className={`step ${isExpanded ? "step--expanded" : ""}`} key={number}><button className="step-trigger" type="button" aria-expanded={isExpanded} onClick={() => setExpandedStep(isExpanded ? null : number)}><b>{number}</b><span>{label}</span><strong>{title}</strong><ChevronRight size={16} /></button>{isExpanded && <p className="step-detail">{detail}</p>}</div>; })}</div></div></section>;
+}
 
 function AboutSection() { return <section id="sobre" className="about-section"><div className="container about-grid"><div className="about-stamp">MFE<br /><span>DESDE<br />AGORA</span></div><div><p className="eyebrow eyebrow--yellow">Sobre a marca</p><h2>Entender muda<br />a forma como vemos<br /><em>o mundo.</em></h2><div className="about-text"><p>Vivemos rodeados de informação, opiniões, notícias, tendências e conceitos que nem sempre são fáceis de compreender.</p><p>A Me Façam Entender nasce com uma missão: transformar essa complexidade em conhecimento acessível.</p><p>Exploramos ideias, explicamos conceitos, investigamos curiosidades e procuramos respostas. Da ciência aos memes, da tecnologia à sociedade, queremos ajudar-te a compreender melhor o mundo em que vives.</p><p>Porque saber é importante. Mas entender faz a diferença.</p><p className="founder">— Derkeven Feliz, fundador</p></div></div></div></section>; }
 

@@ -21,3 +21,11 @@
 @keyframes editorial-enter{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
 @media(max-width:800px){.article-card,.article-card--featured{grid-template-columns:42% 58%}.article-image,.article-card--featured .article-image{min-height:190px}.article-info h3{max-width:none}.article-info{min-width:0}.hero-art{aspect-ratio:1.1;height:auto}}
 @media(prefers-reduced-motion:reduce){.hero-copy,.hero-art,.article-image img{animation:none;transition:none}.article-card:hover .article-image img,.article-card:focus-within .article-image img{transform:none}}
+
+
+/* Final editorial polish and accessible expandable controls. */
+.brand-mark--asset{display:inline-flex;align-items:center;justify-content:center;width:156px;height:42px;padding:2px;background:#fff;overflow:hidden}.brand-mark__logo{width:100%;height:100%;object-fit:contain;object-position:center;transform:none}.footer .brand-mark--asset{width:176px;height:48px}
+.reveal{opacity:0;transform:translateY(18px);transition:opacity .7s ease,transform .7s cubic-bezier(.2,.7,.2,1)}.reveal--visible{opacity:1;transform:translateY(0)}
+.step{padding:0}.step-trigger{width:100%;display:grid;grid-template-columns:60px 1fr 1fr 22px;align-items:center;gap:20px;padding:18px 20px;border:0;background:transparent;color:inherit;text-align:left}.step-trigger svg{justify-self:end;transition:transform .25s ease}.step-trigger[aria-expanded="true"] svg{transform:rotate(90deg)}.step-trigger:hover{background:rgba(255,255,255,.04)}.step--active .step-trigger:hover{background:rgba(16,24,40,.08)}.step-detail{margin:0;padding:0 62px 20px 100px;color:var(--muted);font-size:14px;line-height:1.55}.step--expanded{background:color-mix(in srgb,var(--yellow) 12%,transparent)}.step--expanded .step-detail{color:inherit}.dark-mode .step-trigger:hover{background:rgba(233,61,71,.12)}
+@media(max-width:800px){.brand-mark--asset{width:145px;height:36px}.footer .brand-mark--asset{width:165px;height:44px}.step-trigger{grid-template-columns:36px 1fr 22px;gap:10px;padding:16px 12px}.step-trigger strong{grid-column:2;grid-row:2;font-size:15px}.step-trigger svg{grid-column:3;grid-row:1 / span 2}.step-detail{padding:0 42px 18px 58px;font-size:13px}.reveal{transform:translateY(12px)}}
+@media(prefers-reduced-motion:reduce){.reveal{opacity:1;transform:none;transition:none}.step-trigger svg{transition:none}}
