@@ -16,6 +16,7 @@ export default function Article() {
       <article className="article-body"><p className="dropcap">{article.intro}</p>{article.sections.map((section) => <section key={section.title}><h2>{section.title}</h2>{section.paragraphs.map((paragraph) => <p key={paragraph}>{paragraph}</p>)}</section>)}
         <aside className="analogy"><b><Lightbulb size={16} /> Uma ideia para levar contigo</b><p>{article.curiosity}</p></aside>
         <section className="takeaway"><h2>O que deves reter</h2><ul>{article.takeaway.map((item) => <li key={item}>{item}</li>)}</ul></section>
+        <Link className="article-quiz-cta" to="/modo-quiz"><span>🎮</span><span><b>Testa o que aprendeste</b><small>Escolhe um desafio e transforma a leitura em prática.</small></span><ArrowUpRight size={18} /></Link>
         <div className="sources"><b>Fontes e referências</b>{article.sources.map((item) => <a href={item.url} target="_blank" rel="noreferrer" key={item.url}>{item.label} <ArrowUpRight size={14} /></a>)}</div>
       </article>
       <div className="related"><div><p className="eyebrow"><Sparkles size={14} /> Aprende a seguir</p><h2>Mais coisas que<br /><em>valem entender.</em></h2></div><div>{(related.length ? related : articles.filter((item) => item.slug !== article.slug).slice(0, 2)).map((item) => <Link className="related-link" to={`/artigo/${item.slug}`} key={item.slug}><span>{item.category}</span><b>{item.title}</b><ArrowUpRight size={18} /></Link>)}</div></div>
