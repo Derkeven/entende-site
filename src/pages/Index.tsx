@@ -3,7 +3,8 @@ import { ArrowUpRight, ChevronRight, Clock3, Menu, Moon, Play, Search, Sun, X, R
 import { Link } from "react-router-dom";
 import { BrandMark } from "@/components/BrandMark";
 import { useTheme } from "@/components/ThemeProvider";
-import { articles, categories } from "@/data/content";
+import { categories, type Article } from "@/data/content";
+import { useSiteArticles } from "@/lib/marketing";
 
 type TimePeriod = "morning" | "afternoon" | "evening" | "night";
 const timeContent: Record<TimePeriod, { label: string; messages: string[]; suggestion: string }> = {
@@ -86,17 +87,143 @@ function ContextSection() {
   return <section className="context-section" aria-live="polite"><div className="container context-inner"><div><p className="eyebrow"><Sparkles size={14} /> {content.label}</p><h2>{content.messages[messageIndex % content.messages.length]}</h2><p>{content.suggestion} O conteúdo adapta-se ao teu horário local, sem alterar o tema que escolheste.</p></div><button className="button button--outline" type="button" onClick={nextMessage}><RefreshCw size={16} /> Outra mensagem</button></div></section>;
 }
 
-function SearchSection() {
+
+function SearchSection({ articles }: { articles: Article[] }) {
   const [query, setQuery] = useState("");
   const [category, setCategory] = useState("Todas");
-  const filtered = articles.filter((article) => (category === "Todas" || article.category === category) && `${article.title} ${article.description} ${article.tags.join(" ")}`.toLowerCase().includes(query.toLowerCase()));
-  const categoryNames = ["Todas", ...Array.from(new Set(articles.map((article) => article.category)))];
-  return <section id="pesquisa" className="search-section"><div className="container"><div className="section-heading"><div><p className="eyebrow">Pesquisa local</p><h2>Encontra uma<br /><em>pergunta.</em></h2></div><p className="heading-note">Pesquisa apenas nos conteúdos disponíveis no projeto.</p></div><div className="search-controls"><label htmlFor="article-search">Pesquisar artigos<input id="article-search" value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Ex.: memória, inflação, internet..." /></label><label htmlFor="article-category">Categoria<select id="article-category" value={category} onChange={(event) => setCategory(event.target.value)}>{categoryNames.map((name) => <option key={name}>{name}</option>)}</select></label></div><div className="search-results">{filtered.map((article) => <Link className="search-result" to={`/artigo/${article.slug}`} key={article.slug}><span>{article.category}</span><b>{article.title}</b><small>{article.time} de leitura</small><ArrowUpRight size={17} /></Link>)}{!filtered.length && <p className="empty-result">Não encontrámos uma explicação com esses termos. Tenta uma palavra diferente.</p>}</div></div></section>;
+
+  const filtered = articles.filter(
+    (article) =>
+      (category === "Todas" || article.category === category) &&
+      `${article.title} ${article.description} ${article.tags.join(" ")}`
+        .toLowerCase()
+        .includes(query.toLowerCase())
+  );
+
+  const categoryNames = [
+    "Todas",
+    ...Array.from(new Set(articles.map((article) => article.category))),
+  ];
+
+  return (
+    <section id="pesquisa" className="search-section">
+      <div className="container">
+        <div className="section-heading">
+          <div>
+            <p className="eyebrow">Pesquisa local</p>
+            <h2>Encontra uma<br /><em>pergunta.</em></h2>
+          </div>
+          <p className="heading-note">
+            Pesquisa nos conteúdos disponíveis na plataforma.
+          </p>
+        </div>
+
+        <div className="search-controls">
+          <label htmlFor="article-search">
+            Pesquisar artigos
+            <input
+              id="article-search"
+              value={query}
+              onChange={(event) => setQuery(event.target.value)}
+              placeholder="Ex.: memória, inflação, internet..."
+            />
+          </label>
+
+          <label htmlFor="article-category">
+            Categoria
+            <select
+              id="article-category"
+              value={category}
+              onChange={(event) => setCategory(event.target.value)}
+            >
+              {categoryNames.map((name) => (
+                <option key={name}>{name}</option>
+              ))}
+            </select>
+          </label>
+        </div>
+
+        <div className="search-results">
+          {filtered.map((article) => (
+            <Link
+              className="search-result"
+              to={`/artigo/${article.slug}`}
+              key={article.slug}
+            >
+              <span>{article.category}</span>
+              <b>{article.title}</b>
+              <small>{article.time} de leitura</small>
+              <ArrowUpRight size={17} />
+            </Link>
+          ))}
+
+          {!filtered.length && (
+            <p className="empty-result">
+              Não encontrámos uma explicação com esses termos.
+              Tenta uma palavra diferente.
+            </p>
+          )}
+        </div>
+      </div>
+    </section>
+  );
 }
+
 
 function CategorySection() { return <section id="explorar" className="section categories-section"><div className="container"><div className="section-heading"><div><p className="eyebrow">Escolhe o teu caminho</p><h2>O que queres<br /><em>entender</em> hoje?</h2></div><p className="heading-note">Não há perguntas demasiado básicas.<br />Só respostas que ainda não encontrámos.</p></div><Reveal className="category-list">{categories.map(([number, title, desc]) => <a href="#artigos" className={`category-row category-row--${Number(number) % 2 ? "light" : "yellow"}`} key={number}><span className="category-number">{number}</span><span className="category-title">{title}</span><span className="category-desc">{desc}</span><ChevronRight className="category-arrow" size={22} /></a>)}</Reveal></div></section>; }
 
-function FeaturedArticles() { return <section id="artigos" className="section articles-section"><div className="container"><div className="section-heading section-heading--row"><div><p className="eyebrow">Da nossa mesa de trabalho</p><h2>Vale a pena<br /><em>entender.</em></h2></div><a className="text-link" href="#explorar">Ver todos os conteúdos <ArrowUpRight size={17} /></a></div><Reveal className="article-grid">{articles.map((article, i) => <Link to={`/artigo/${article.slug}`} className={`article-card article-card--${article.accent} ${i === 0 ? "article-card--featured" : ""}`} key={article.slug}><div className="article-image"><img src={article.image} alt={article.title} loading="lazy" width="720" height="480" /></div><div className="article-info"><p className="article-category">{article.category}</p><h3>{article.title}</h3><p>{article.description}</p><span className="article-meta"><Clock3 size={14} /> {article.time} de leitura <ArrowUpRight size={15} /></span></div></Link>)}</Reveal></div></section>; }
+
+function FeaturedArticles({ articles }: { articles: Article[] }) {
+  return (
+    <section id="artigos" className="section articles-section">
+      <div className="container">
+        <div className="section-heading section-heading--row">
+          <div>
+            <p className="eyebrow">Da nossa mesa de trabalho</p>
+            <h2>Vale a pena<br /><em>entender.</em></h2>
+          </div>
+          <a className="text-link" href="#explorar">
+            Ver todos os conteúdos <ArrowUpRight size={17} />
+          </a>
+        </div>
+
+        <Reveal className="article-grid">
+          {articles.map((article, i) => (
+            <Link
+              to={`/artigo/${article.slug}`}
+              className={`article-card article-card--${article.accent} ${
+                i === 0 ? "article-card--featured" : ""
+              }`}
+              key={article.slug}
+            >
+              <div className="article-image">
+                <img
+                  src={article.image}
+                  alt={article.title}
+                  loading="lazy"
+                  width="720"
+                  height="480"
+                />
+              </div>
+
+              <div className="article-info">
+                <p className="article-category">{article.category}</p>
+                <h3>{article.title}</h3>
+                <p>{article.description}</p>
+                <span className="article-meta">
+                  <Clock3 size={14} />
+                  {article.time} de leitura
+                  <ArrowUpRight size={15} />
+                </span>
+              </div>
+            </Link>
+          ))}
+        </Reveal>
+      </div>
+    </section>
+  );
+}
+
 
 function PodcastSection() { return <section id="podcast" className="podcast-section"><div className="container podcast-grid"><div className="podcast-cover"><div className="cover-symbol"><BrandMark compact dark /></div><span>ME FAÇAM<br /><strong>ENTENDER</strong></span><div className="cover-mark">?</div></div><div className="podcast-copy"><p className="eyebrow eyebrow--yellow">Em preparação</p><h2>Boas perguntas<br /><em>merecem boas respostas.</em></h2><p>Conversas, explicações e ideias para compreender melhor os assuntos que despertam a nossa curiosidade.</p><div className="coming-soon"><span className="pulse-dot" /> Episódios a caminho <span>—</span> fica atento</div><div className="player-placeholder"><button aria-label="Reprodução indisponível" disabled><Play size={17} fill="currentColor" /></button><span>O reprodutor estará disponível quando existirem episódios.</span></div></div></div></section>; }
 
@@ -121,4 +248,41 @@ function ContactSection() { const [sent, setSent] = useState(false); const submi
 
 function Footer() { return <footer className="footer"><div className="container"><div className="footer-top"><BrandMark dark /><p>Uma plataforma para transformar<br />informação em compreensão.</p><div className="footer-links"><div><b>Explorar</b><a href="#artigos">Artigos</a><a href="#explorar">Categorias</a><a href="#podcast">Podcast</a></div><div><b>Seguir</b><a href={FACEBOOK_PAGE} target="_blank" rel="noreferrer">Página no Facebook</a><a href={FACEBOOK_CREATOR} target="_blank" rel="noreferrer">Perfil de Derkeven</a><a href={WA} target="_blank" rel="noreferrer">WhatsApp</a></div></div></div><div className="footer-bottom"><span>© {new Date().getFullYear()} Me Façam Entender</span><span>Menos confusão. <strong>Mais compreensão.</strong></span><span>Privacidade · Direitos de autor</span></div></div></footer>; }
 
-export default function Index() { return <><Header /><main><Hero /><ContextSection /><CategorySection /><FeaturedArticles /><SearchSection /><PodcastSection /><CultureSection /><HowSection /><AboutSection /><QuestionForm /><ContactSection /><section className="newsletter"><div className="container newsletter-inner"><div><p className="eyebrow">Em breve</p><h2>Aprende algo novo.<br /><em>Entende algo melhor.</em></h2></div><p>Curiosidades, explicações e ideias interessantes para descobrires algo novo.<br /><span>Newsletter disponível numa próxima fase.</span></p></div></section></main><Footer /></>; }
+
+export default function Index() {
+  const { articles } = useSiteArticles();
+
+  return (
+    <>
+      <Header />
+      <main>
+        <Hero />
+        <ContextSection />
+        <CategorySection />
+        <FeaturedArticles articles={articles} />
+        <SearchSection articles={articles} />
+        <PodcastSection />
+        <CultureSection />
+        <HowSection />
+        <AboutSection />
+        <QuestionForm />
+        <ContactSection />
+        <section className="newsletter">
+          <div className="container newsletter-inner">
+            <div>
+              <p className="eyebrow">Em breve</p>
+              <h2>Aprende algo novo.<br /><em>Entende algo melhor.</em></h2>
+            </div>
+            <p>
+              Curiosidades, explicações e ideias interessantes para descobrires algo novo.
+              <br />
+              <span>Newsletter disponível numa próxima fase.</span>
+            </p>
+          </div>
+        </section>
+      </main>
+      <Footer />
+    </>
+  );
+}
+
