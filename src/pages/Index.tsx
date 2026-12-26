@@ -17,7 +17,8 @@ function currentPeriod(): TimePeriod { const hour = new Date().getHours(); if (h
 
 const WA = "https://wa.me/5512997645146";
 const FACEBOOK_PAGE = "https://www.facebook.com/profile.php?id=100064152035520";
-const FACEBOOK_CREATOR = "https://www.facebook.com/DerkevenFeliz";\nconst YOUTUBE_CHANNEL_URL = ""; // inserir o canal oficial quando o proprietário enviar o link
+const FACEBOOK_CREATOR = "https://www.facebook.com/DerkevenFeliz";
+const YOUTUBE_CHANNEL_URL = ""; // inserir o canal oficial quando o proprietário enviar o link
 // Definir VITE_VERDES_URL no alojamento para ligar o site à plataforma publicada.
 const VERDES_URL = import.meta.env.VITE_VERDES_URL || "";
 
@@ -322,7 +323,11 @@ function SocialSection() {
   return <section className="social-section"><div className="container"><div className="social-heading"><div><p className="eyebrow">Continua ligado</p><h2>Os nossos espaços.<br/><em>As nossas conversas.</em></h2></div><p>Entra nos canais oficiais do Me Faça Entender e acompanha o que acontece dentro e fora do site.</p></div><div className="social-grid">{channels.map(channel=><a className="social-card" href={channel.url} key={channel.label} target="_blank" rel="noreferrer"><span className="social-mark">{channel.mark}</span><span><b>{channel.label}</b><small>{channel.detail}</small></span><ArrowUpRight size={18}/></a>)}</div>{!YOUTUBE_CHANNEL_URL && <p className="social-pending">O espaço do YouTube será ativado assim que recebermos o endereço do canal oficial.</p>}</div></section>;
 }
 
-function ContactSection() { const [sent, setSent] = useState(false); const submit = (e: FormEvent<HTMLFormElement>) => { e.preventDefault(); const data = new FormData(e.currentTarget); const text = `Olá! Sou ${data.get("name")}.\nContacto: ${data.get("contact") || "Não indicado"}\nAssunto: ${data.get("subject")}\n\n${data.get("message")}`; window.open(`${WA}?text=${encodeURIComponent(text)}`, "_blank", "noopener,noreferrer"); setSent(true); }; return <section id="contacto" className="section contact-section"><div className="container contact-grid"><div><p className="eyebrow">Vamos conversar</p><h2>Uma pergunta<br />de cada vez.</h2><p>Queres falar connosco? Encontra-nos no WhatsApp.</p><a className="whatsapp-link" href={WA} target="_blank" rel="noreferrer">+55 (12) 99764-5146 <ArrowUpRight size={16} /></a></div><form className="contact-form" onSubmit={submit}><label>Nome<input name="name" required placeholder="O teu nome" /></label><label>Contacto <span>(opcional)</span><input name="contact" placeholder="Email ou telefone" /></label><label>Assunto<input name="subject" required placeholder="Sobre o que queres falar?" /></label><label>Mensagem<textarea name="message" required rows={4} placeholder="Escreve a tua mensagem..." /></label><button className="button" type="submit">Enviar mensagem <ArrowUpRight size={17} /></button>{sent && <p className="form-note" role="status">A mensagem foi preparada no WhatsApp. Conclui o envio na aplicação.</p>}</form></div></section>; }
+function ContactSection() { const [sent, setSent] = useState(false); const submit = (e: FormEvent<HTMLFormElement>) => { e.preventDefault(); const data = new FormData(e.currentTarget); const text = `Olá! Sou ${data.get("name")}.
+Contacto: ${data.get("contact") || "Não indicado"}
+Assunto: ${data.get("subject")}
+
+${data.get("message")}`; window.open(`${WA}?text=${encodeURIComponent(text)}`, "_blank", "noopener,noreferrer"); setSent(true); }; return <section id="contacto" className="section contact-section"><div className="container contact-grid"><div><p className="eyebrow">Vamos conversar</p><h2>Uma pergunta<br />de cada vez.</h2><p>Queres falar connosco? Encontra-nos no WhatsApp.</p><a className="whatsapp-link" href={WA} target="_blank" rel="noreferrer">+55 (12) 99764-5146 <ArrowUpRight size={16} /></a></div><form className="contact-form" onSubmit={submit}><label>Nome<input name="name" required placeholder="O teu nome" /></label><label>Contacto <span>(opcional)</span><input name="contact" placeholder="Email ou telefone" /></label><label>Assunto<input name="subject" required placeholder="Sobre o que queres falar?" /></label><label>Mensagem<textarea name="message" required rows={4} placeholder="Escreve a tua mensagem..." /></label><button className="button" type="submit">Enviar mensagem <ArrowUpRight size={17} /></button>{sent && <p className="form-note" role="status">A mensagem foi preparada no WhatsApp. Conclui o envio na aplicação.</p>}</form></div></section>; }
 
 function Footer() { return <footer className="footer"><div className="container"><div className="footer-top"><BrandMark dark /><p>Uma plataforma para transformar<br />informação em compreensão.</p><div className="footer-links"><div><b>Explorar</b><a href="#artigos">Artigos</a><a href="#explorar">Categorias</a><a href="#podcast">Podcast</a></div><div><b>Os nossos canais</b>{YOUTUBE_CHANNEL_URL ? <a href={YOUTUBE_CHANNEL_URL} target="_blank" rel="noreferrer">Canal oficial no YouTube</a> : <span className="footer-channel-pending">YouTube · link por configurar</span>}<a href={FACEBOOK_PAGE} target="_blank" rel="noreferrer">Página no Facebook</a><a href={FACEBOOK_CREATOR} target="_blank" rel="noreferrer">Perfil de Derkeven</a><a href={WA} target="_blank" rel="noreferrer">WhatsApp</a></div></div></div><div className="footer-bottom"><span>© {new Date().getFullYear()} Me Faça Entender</span><span>Menos confusão. <strong>Mais compreensão.</strong></span><span>Privacidade · Direitos de autor</span></div></div></footer>; }
 
@@ -353,7 +358,8 @@ export default function Index() {
         <HowSection />
         <AboutSection />
         <QuestionForm articles={articles} />
-        <SocialSection />\n        <ContactSection />
+        <SocialSection />
+        <ContactSection />
         <section className="newsletter">
           <div className="container newsletter-inner">
             <div>
@@ -368,7 +374,8 @@ export default function Index() {
           </div>
         </section>
       </main>
-      <Footer />\n      <BackToTop />
+      <Footer />
+      <BackToTop />
     </>
   );
 }
