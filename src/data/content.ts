@@ -23,6 +23,10 @@ export const categories = [
   ["06", "Curiosidades", "Pequenas perguntas, grandes descobertas."],
   ["07", "Entretenimento e cultura pop", "Cinema, anime, televisão, comédia e tendências."],
   ["08", "Tecnologia do dia a dia", "Telemóveis, fones, aplicações e escolhas inteligentes."],
+  ["09", "Desporto e futebol", "O jogo, os clubes, os atletas e o que acontece fora do campo."],
+  ["10", "Saúde e fitness", "Hábitos, treino, alimentação e bem-estar com contexto."],
+  ["11", "Política e atualidade", "Acompanha decisões públicas e compreende os seus efeitos."],
+  ["12", "Educação e aprendizagem", "Escola, estudo, competências e novas formas de aprender."],
 ];
 
 const source = (label: string, url: string) => ({ label, url });
