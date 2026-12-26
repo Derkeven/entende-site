@@ -1,10 +1,12 @@
 
-import { ArrowLeft, ArrowUpRight, Clock3, Lightbulb, Sparkles } from "lucide-react";
+import { ArrowLeft, ArrowUpRight, Clock3, Lightbulb, Sparkles, Share2, Check } from "lucide-react";
+import { useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { BrandMark } from "@/components/BrandMark";
 import { useSiteArticles } from "@/lib/marketing";
 
 export default function Article() {
+  const [shared, setShared] = useState(false);
   const { slug } = useParams();
   const { articles, isLoading } = useSiteArticles();
 
@@ -62,9 +64,17 @@ export default function Article() {
 
           <p className="article-lede">{article.description}</p>
 
-          <span className="article-meta">
-            <Clock3 size={14} /> {article.time} de leitura
-          </span>
+          <div className="article-meta">
+            <span><Clock3 size={14} /> {article.time} de leitura · Texto completo</span>
+            <button type="button" onClick={async () => {
+              try {
+                if (navigator.share) await navigator.share({ title: article.title, url: window.location.href });
+                else { await navigator.clipboard.writeText(window.location.href); setShared(true); window.setTimeout(() => setShared(false), 2200); }
+              } catch { /* O leitor pode cancelar a partilha. */ }
+            }} aria-label="Partilhar artigo" title="Partilhar artigo">
+              {shared ? <Check size={14} /> : <Share2 size={14} />} {shared ? "Ligação copiada" : "Partilhar"}
+            </button>
+          </div>
         </div>
 
         <figure className="article-cover-wrap">
@@ -119,6 +129,17 @@ export default function Article() {
             </span>
             <ArrowUpRight size={18} />
           </Link>
+
+          <a className="article-quiz-cta" href="https://dorvan-me-facam.vercel.app/debates">
+            <span>💬</span>
+            <span>
+              <b>Leva esta ideia para o Dorvan</b>
+              <small>
+                Encontra outras perspetivas e continua a conversa com a comunidade.
+              </small>
+            </span>
+            <ArrowUpRight size={18} />
+          </a>
 
           {article.sources?.length > 0 && (
             <div className="sources">
