@@ -21,6 +21,8 @@ export const categories = [
   ["04", "Dinheiro e economia", "Conceitos do dia a dia, sem economês."],
   ["05", "Cultura digital", "A internet também tem contexto."],
   ["06", "Curiosidades", "Pequenas perguntas, grandes descobertas."],
+  ["07", "Entretenimento e cultura pop", "Cinema, anime, televisão, comédia e tendências."],
+  ["08", "Tecnologia do dia a dia", "Telemóveis, fones, aplicações e escolhas inteligentes."],
 ];
 
 const source = (label: string, url: string) => ({ label, url });
@@ -91,6 +93,50 @@ export const articles: Article[] = [
     takeaway: ["O cérebro mantém atividade importante durante o sono.", "Regularidade e qualidade contam, além do número de horas.", "Dificuldades persistentes merecem aconselhamento profissional."],
     curiosity: "A luz é uma das pistas mais fortes para o relógio biológico, razão pela qual a exposição à luz natural pode ajudar a organizar o dia.",
     sources: [source("National Sleep Foundation — Sleep topics", "https://www.thensf.org/sleep-topics/")]
+  },
+  {
+    slug:"iphone-ou-android",title:"iPhone ou Android: qual faz mais sentido para ti?",category:"Tecnologia do dia a dia",description:"Compara liberdade, atualizações, preço, câmaras e integração antes de escolher.",time:"6 min",image:"/images/article-ai.svg",accent:"blue",tags:["smartphones","tecnologia","compras"],
+    intro:"Não existe um vencedor universal entre iPhone e Android. A escolha depende do orçamento, dos dispositivos que já usas, do tempo que pretendes manter o telemóvel e do que valorizas: simplicidade, personalização, suporte ou variedade de preços.",
+    sections:[
+      {title:"O que muda na experiência?",paragraphs:["O iPhone combina hardware e software controlados pela Apple, com uma experiência consistente e integração próxima com outros produtos da marca. Android é usado por fabricantes diferentes, por isso oferece mais variedade de formatos, preços e personalizações.","A experiência concreta depende do modelo. Um Android topo de gama pode superar um iPhone antigo em algumas áreas, enquanto um iPhone recente pode receber suporte durante vários anos."]},
+      {title:"Como escolher sem cair em publicidade",paragraphs:["Compara o preço total, a duração das atualizações, a bateria, a qualidade das fotografias que realmente fazes, a memória e a assistência disponível no teu país. Confirma também se os acessórios e aplicações de que dependes funcionam bem.","Se já tens computador, relógio ou tablet de uma marca, a integração pode pesar na decisão. Mas não compres um aparelho só para pertencer a um ecossistema."]}
+    ],
+    takeaway:["Compara modelos e preços concretos, não apenas marcas.","Atualizações e assistência contam tanto como a câmara.","O melhor telemóvel é o que resolve as tuas necessidades dentro do teu orçamento."],
+    curiosity:"O Android é um sistema operativo usado por fabricantes muito diferentes; por isso, dois telemóveis Android podem ter experiências bastante distintas.",
+    sources:[source("Android — Escolher um dispositivo","https://www.android.com/"),source("Apple — iPhone","https://www.apple.com/iphone/")]
+  },
+  {
+    slug:"escolher-auscultadores",title:"Como escolher bons fones sem gastar dinheiro à toa",category:"Tecnologia do dia a dia",description:"Cancelamento de ruído, autonomia, conforto e qualidade: o que realmente importa?",time:"5 min",image:"/images/article-internet.svg",accent:"cream",tags:["áudio","tecnologia","compras"],
+    intro:"Um bom par de fones não é necessariamente o mais caro. O tipo de utilização, o conforto, a autonomia, a qualidade do microfone e a possibilidade de substituir almofadas ou pontas podem fazer mais diferença do que uma lista de especificações.",
+    sections:[
+      {title:"Começa pelo uso",paragraphs:["Para chamadas, procura microfones claros e bom isolamento do vento. Para transportes, o cancelamento ativo de ruído pode ajudar. Para desporto, estabilidade, resistência ao suor e encaixe seguro são prioridades.","Fones grandes costumam oferecer bateria maior e conforto diferente dos modelos pequenos. Experimentar o encaixe, quando possível, evita compras que acabam esquecidas numa gaveta."]},
+      {title:"Especificações que merecem atenção",paragraphs:["Autonomia real, conforto, latência, codecs compatíveis e qualidade da ligação importam. Cancelamento de ruído não significa silêncio absoluto e a qualidade sonora depende também da afinação e do encaixe.","Confirma garantia, política de devolução e disponibilidade de peças. Um produto reparável pode durar mais e custar menos ao longo do tempo."]}
+    ],
+    takeaway:["Escolhe primeiro o formato adequado ao teu uso.","Conforto e microfone podem ser mais importantes que graves fortes.","Verifica garantia, devolução e autonomia real."],
+    curiosity:"A vedação criada pelas pontas dos earbuds altera bastante a perceção dos graves e o desempenho do cancelamento de ruído.",
+    sources:[source("Consumer Reports — Headphones","https://www.consumerreports.org/electronics-computers/headphones/")]
+  },
+  {
+    slug:"anime-e-cultura-pop",title:"Porque é que o anime conquista pessoas no mundo inteiro?",category:"Entretenimento e cultura pop",description:"Histórias, estilos visuais e comunidades que atravessam idiomas e gerações.",time:"5 min",image:"/images/article-memes.svg",accent:"yellow",tags:["anime","entretenimento","cultura"],
+    intro:"O anime tornou-se uma linguagem cultural global porque reúne géneros muito diferentes, estilos visuais reconhecíveis e histórias que falam de amizade, identidade, ambição, perda e descoberta. Não é um único tipo de história nem é feito apenas para crianças.",
+    sections:[
+      {title:"Um formato, muitos géneros",paragraphs:["Há anime de aventura, comédia, romance, ficção científica, desporto, mistério e drama histórico. A animação permite representar mundos e ideias difíceis de filmar, mas também contar histórias quotidianas e intimistas.","A diversidade ajuda pessoas com gostos diferentes a encontrar uma obra que lhes fale diretamente."]},
+      {title:"Da obra à comunidade",paragraphs:["Fãs recomendam séries, criam teorias, partilham música e arte e discutem personagens. As plataformas de streaming e as redes sociais tornaram essas conversas internacionais.","A popularidade também levanta questões sobre direitos de autor, condições de trabalho e acesso legal às obras."]}
+    ],
+    takeaway:["Anime é um meio de contar histórias, não um género único.","Há obras para públicos e interesses muito diferentes.","A comunidade ajuda a espalhar referências e recomendações."],
+    curiosity:"Muitas palavras japonesas usadas por fãs são empréstimos culturais que mudam de significado quando entram noutras comunidades.",
+    sources:[source("Encyclopaedia Britannica — Anime","https://www.britannica.com/art/anime-Japanese-animation")]
+  },
+  {
+    slug:"como-escolher-um-filme",title:"Como escolher um filme quando não sabes o que ver?",category:"Entretenimento e cultura pop",description:"Um pequeno método para encontrar filmes pelo teu estado de espírito, não só pela classificação.",time:"4 min",image:"/images/article-brain.svg",accent:"blue",tags:["cinema","filmes","entretenimento"],
+    intro:"Escolher um filme pode ser mais fácil quando começas pelo tipo de experiência que procuras: rir, pensar, sentir suspense, descobrir uma história real ou simplesmente desligar por duas horas.",
+    sections:[
+      {title:"Escolhe a experiência primeiro",paragraphs:["Em vez de procurar apenas os filmes mais populares, decide se queres uma comédia leve, um mistério, uma animação, um drama ou ficção científica. Depois considera duração, idioma e com quem vais assistir.","Uma boa recomendação explica por que razão o filme pode combinar contigo, sem revelar momentos importantes da história."]},
+      {title:"Cria uma lista curta",paragraphs:["Guarda três opções e lê sinopses sem spoilers. Se estiveres indeciso, escolhe o filme mais curto ou aquele cujo tema ainda não conheces. Assim evitas passar mais tempo a procurar do que a ver.","As avaliações ajudam, mas não substituem o teu gosto. Um filme pouco popular pode ser exatamente o que procuras."]}
+    ],
+    takeaway:["Decide primeiro o ambiente que procuras.","Sinopses sem spoilers ajudam mais do que rankings genéricos.","Mantém uma lista curta para não perder tempo a escolher."],
+    curiosity:"O género de um filme pode ser híbrido: uma comédia pode também ser ficção científica, romance ou mistério.",
+    sources:[source("AFI Catalog — American Film Institute","https://catalog.afi.com/")]
   },
 ];
 
