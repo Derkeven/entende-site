@@ -19,8 +19,8 @@ const WA = "https://wa.me/5512997645146";
 const FACEBOOK_PAGE = "https://www.facebook.com/share/1JRKkxGoLm/?mibextid=wwXIfr";
 const FACEBOOK_CREATOR = "https://www.facebook.com/DerkevenFeliz";
 const YOUTUBE_CHANNEL_URL = "https://www.youtube.com/@Mefa%C3%A7amentender";
-// Definir VITE_VERDES_URL no alojamento para ligar o site à plataforma publicada.
-const VERDES_URL = import.meta.env.VITE_VERDES_URL || "";
+// O endereço antigo continua aceite para não quebrar a configuração já publicada.
+const DORVAN_URL = import.meta.env.VITE_DORVAN_URL || import.meta.env.VITE_DORVAN_URL || "";
 
 function Reveal({ children, className = "" }: { children: ReactNode; className?: string }) {
   const ref = useRef<HTMLDivElement>(null);
@@ -335,7 +335,7 @@ function DebatePreview() {
   ];
   const [active,setActive]=useState(0);
   const topic=topics[active];
-  return <section className="debate-preview"><div className="container debate-layout"><div><p className="eyebrow">Uma pergunta para conversar</p><h2>Não fiques só<br/><em>com a tua opinião.</em></h2><p>Pequenos debates para despertar curiosidade. No Dorvan, a conversa continua com outras pessoas.</p><a className="button" href={VERDES_URL||"#contacto"} target={VERDES_URL?"_blank":undefined} rel={VERDES_URL?"noreferrer":undefined}>Continuar no Dorvan <ArrowUpRight size={17}/></a></div><div className="debate-card"><div className="debate-card-top"><span>DEBATE RÁPIDO</span><span>{topic.tag}</span></div><h3>{topic.question}</h3><div className="debate-choices"><button type="button" onClick={()=>setActive((active+1)%topics.length)}><span>01</span>{topic.left}<ArrowUpRight size={15}/></button><button type="button" onClick={()=>setActive((active+1)%topics.length)}><span>02</span>{topic.right}<ArrowUpRight size={15}/></button></div><p>Escolhe um lado para descobrir outra questão. A votação e o debate completo acontecem na comunidade.</p><div className="debate-pagination">{topics.map((item,i)=><button key={item.question} aria-label={`Debate ${i+1}`} aria-current={i===active?"step":undefined} onClick={()=>setActive(i)}/>)}</div></div></div></section>;
+  return <section className="debate-preview"><div className="container debate-layout"><div><p className="eyebrow">Uma pergunta para conversar</p><h2>Não fiques só<br/><em>com a tua opinião.</em></h2><p>Pequenos debates para despertar curiosidade. No Dorvan, a conversa continua com outras pessoas.</p><a className="button" href={DORVAN_URL||"#contacto"} target={DORVAN_URL?"_blank":undefined} rel={DORVAN_URL?"noreferrer":undefined}>Continuar no Dorvan <ArrowUpRight size={17}/></a></div><div className="debate-card"><div className="debate-card-top"><span>DEBATE RÁPIDO</span><span>{topic.tag}</span></div><h3>{topic.question}</h3><div className="debate-choices"><button type="button" onClick={()=>setActive((active+1)%topics.length)}><span>01</span>{topic.left}<ArrowUpRight size={15}/></button><button type="button" onClick={()=>setActive((active+1)%topics.length)}><span>02</span>{topic.right}<ArrowUpRight size={15}/></button></div><p>Escolhe um lado para descobrir outra questão. A votação e o debate completo acontecem na comunidade.</p><div className="debate-pagination">{topics.map((item,i)=><button key={item.question} aria-label={`Debate ${i+1}`} aria-current={i===active?"step":undefined} onClick={()=>setActive(i)}/>)}</div></div></div></section>;
 }
 
 function CommunitySection() {
@@ -347,15 +347,15 @@ function CommunitySection() {
           <h2>O conhecimento<br /><em>continua na conversa.</em></h2>
           <p className="culture-copy">O Me Faça Entender explica. O Dorvan abre espaço para perguntas, opiniões, conversas e ideias partilhadas por uma comunidade.</p>
           <a
-            href={VERDES_URL || "#contacto"}
+            href={DORVAN_URL || "#contacto"}
             className="button"
-            target={VERDES_URL ? "_blank" : undefined}
-            rel={VERDES_URL ? "noreferrer" : undefined}
+            target={DORVAN_URL ? "_blank" : undefined}
+            rel={DORVAN_URL ? "noreferrer" : undefined}
             aria-label="Entrar na comunidade Dorvan"
           >
             Entrar no Dorvan <ArrowUpRight size={17} />
           </a>
-          {!VERDES_URL && <small className="form-note">A ligação será ativada assim que o endereço público da plataforma for configurado.</small>}
+          {!DORVAN_URL && <small className="form-note">A ligação será ativada assim que o endereço público da plataforma for configurado.</small>}
         </div>
         <div className="culture-copy">
           <img
