@@ -219,7 +219,6 @@ function CurrentTopicsSection() {
   const [loading, setLoading] = useState(true);
   const [feedError, setFeedError] = useState(false);
   const [activeHeadline, setActiveHeadline] = useState(0);
-  const [readerOpen, setReaderOpen] = useState(false);
   const daily = discussionPrompts[new Date().getDate() % discussionPrompts.length];
 
   useEffect(() => {
