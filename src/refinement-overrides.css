@@ -471,3 +471,11 @@ html{scroll-behavior:smooth;scroll-padding-top:92px}
  .community-section,.culture-section,.about-section{padding:46px 0}
  .culture-inner img{max-height:175px}
 }
+
+
+.gallery-heading{display:flex;align-items:flex-end;justify-content:space-between;gap:18px}
+.gallery-heading-actions{display:flex;align-items:center;gap:12px}
+.gallery-motion-toggle{display:inline-flex;align-items:center;gap:6px;padding:8px 12px;border:1px solid var(--line);border-radius:999px;background:var(--paper);color:var(--ink);font-size:10px;font-weight:650;transition:background .2s,border-color .2s,transform .2s}
+.gallery-motion-toggle:hover{transform:translateY(-1px);border-color:#d65a5f;color:#d65a5f}
+.dark-mode .gallery-motion-toggle{background:#202b3b;border-color:#3a4658;color:#dbe2ec}
+@media(max-width:560px){.gallery-heading{align-items:flex-start}.gallery-heading-actions{gap:8px;flex-direction:column;align-items:flex-end}.gallery-motion-toggle{padding:7px 10px}}
