@@ -9,11 +9,11 @@ O Me Faça Entender transforma assuntos complexos em explicações claras, inter
 
 **Promessa:** o mundo é complexo; entender não precisa de ser.
 
-## 2. Relação com Dorvan
+## 2. Relação com Fala!
 
 - **Me Faça Entender:** explica, contextualiza, ensina e organiza conteúdo.
-- **Dorvan:** transforma essas ideias em conversas, publicações, debates e comunidade.
-- Os artigos e temas do Me Faça Entender devem poder abrir uma conversa no Dorvan.
+- **Fala!:** transforma essas ideias em conversas, publicações, debates e comunidade.
+- Os artigos e temas do Me Faça Entender devem poder abrir uma conversa no Fala!.
 - As marcas mantêm identidades e experiências próprias.
 
 ## 3. Estrutura principal
@@ -45,7 +45,7 @@ O visitante escreve uma pergunta e recebe uma orientação para conteúdos relev
 Imagens e conteúdos visuais relevantes, com descrição, exploração em tamanho maior e reações. A galeria não deve ser uma coleção decorativa sem contexto.
 
 ### Debates e comunidade
-Perguntas rápidas e temas de discussão encaminham para o Dorvan, onde a conversa pode continuar com outras pessoas.
+Perguntas rápidas e temas de discussão encaminham para o Fala!, onde a conversa pode continuar com outras pessoas.
 
 ### Interesses
 A pessoa pode selecionar temas para orientar recomendações. A seleção deve ampliar a relevância sem fechar a descoberta a outros assuntos.
