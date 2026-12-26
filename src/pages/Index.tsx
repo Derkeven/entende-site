@@ -245,7 +245,7 @@ function CurrentTopicsSection() {
           const encodedContent = item.getElementsByTagNameNS("*", "encoded")[0]?.textContent || "";
           const rawContent = encodedContent || description;
           const contentDocument = new DOMParser().parseFromString(rawContent, "text/html");
-          const summary = (contentDocument.body.textContent || "").replace(/\\s+/g, " ").trim();
+          const summary = (contentDocument.body.textContent || "").replace(/\s+/g, " ").trim();
           const descriptionImage = description.match(/<img[^>]+src="([^"]+)"/i)?.[1];
           return {
             title: item.querySelector("title")?.textContent?.trim() || "",
