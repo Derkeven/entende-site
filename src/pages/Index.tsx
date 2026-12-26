@@ -220,13 +220,13 @@ function CurrentTopicsSection() {
   const [loading, setLoading] = useState(true);
   const [feedError, setFeedError] = useState(false);
   const [activeHeadline, setActiveHeadline] = useState(0);
-  const [savedArticles, setSavedArticles] = useState<string[]>(() => {
+  const [savedArticles, setSavedArticles] = useState<LiveHeadline[]>(() => {
     try { return JSON.parse(localStorage.getItem("mfe-news-archive") || "[]"); } catch { return []; }
   });
   const daily = discussionPrompts[new Date().getDate() % discussionPrompts.length];
   const selected = headlines[activeHeadline];
   const saveArticle = (item: LiveHeadline) => {
-    const next = savedArticles.includes(item.link) ? savedArticles.filter(link => link !== item.link) : [item.link, ...savedArticles].slice(0, 30);
+    const next = savedArticles.some(saved => saved.link === item.link) ? savedArticles.filter(saved => saved.link !== item.link) : [item, ...savedArticles].slice(0, 30);
     setSavedArticles(next);
     try { localStorage.setItem("mfe-news-archive", JSON.stringify(next)); } catch { /* O arquivo continua utilizável nesta sessão. */ }
   };
@@ -329,7 +329,7 @@ function CurrentTopicsSection() {
             <p className="news-reader-date">{selected.date ? new Date(selected.date).toLocaleDateString("pt-PT", { dateStyle: "long" }) : "Atualidade"}</p>
             {selected.image && <img className="news-reader-image" src={selected.image} alt="" />}
             <div className="news-reader-actions">
-              <button type="button" className={savedArticles.includes(selected.link) ? "is-saved" : ""} onClick={()=>saveArticle(selected)}>{savedArticles.includes(selected.link) ? "✓ Guardado no arquivo" : "＋ Guardar para ler depois"}</button>
+              <button type="button" className={savedArticles.some(saved => saved.link === selected.link) ? "is-saved" : ""} onClick={()=>saveArticle(selected)}>{savedArticles.some(saved => saved.link === selected.link) ? "✓ Guardado no arquivo" : "＋ Guardar para ler depois"}</button>
               <button type="button" onClick={async()=>{try{if(navigator.share)await navigator.share({title:selected.title,url:selected.link});else await navigator.clipboard.writeText(selected.link);}catch{/* Partilha cancelada. */}}}><Share2 size={15}/> Partilhar</button>
             </div>
             <div className="news-reader-tabs" role="tablist" aria-label="Modo de leitura">
@@ -352,7 +352,7 @@ function CurrentTopicsSection() {
       <div className="discussion-topics"><div className="discussion-topics-heading"><div><p className="eyebrow">Assuntos para explorar</p><h3>Nem tudo é notícia. Tudo pode gerar uma boa pergunta.</h3></div><a href="/modo-quiz" className="text-link">Testar conhecimentos <ArrowUpRight size={15}/></a></div>
         <div className="discussion-topic-grid">{discussionPrompts.map((item,index)=><article className="discussion-topic" key={item.question}><span>{item.category} · 0{index+1}</span><h4>{item.question}</h4><p><b>Perspetiva A:</b> {item.left}</p><p><b>Perspetiva B:</b> {item.right}</p></article>)}</div>
       </div>
-      {savedArticles.length>0 && <div className="news-archive"><div><p className="eyebrow">A tua biblioteca</p><h3>Leituras guardadas</h3></div><p>{savedArticles.length} notícia(s) guardada(s) neste dispositivo. Abre uma leitura e consulta a fonte quando quiseres.</p><button type="button" onClick={()=>{const first=headlines.findIndex(item=>savedArticles.includes(item.link));if(first>=0){setActiveHeadline(first);setReaderTab("explain");setReaderOpen(true);}}}>Abrir uma leitura guardada <ArrowUpRight size={15}/></button></div>}
+      {savedArticles.length>0 && <div className="news-archive"><div><p className="eyebrow">A tua biblioteca</p><h3>Leituras guardadas</h3><small>{savedArticles.length} guardada(s) neste dispositivo</small></div><div className="news-archive-list">{savedArticles.slice(0,5).map(item=><button key={item.link} type="button" onClick={()=>{setActiveHeadline(Math.max(0,headlines.findIndex(headline=>headline.link===item.link)));setHeadlines(current=>current.some(headline=>headline.link===item.link)?current:[item,...current].slice(0,6));setReaderTab("explain");setReaderOpen(true);}}><span>{item.category} · {item.source}</span><b>{item.title}</b></button>)}</div></div>}
     </div>
   </section>;
 }
