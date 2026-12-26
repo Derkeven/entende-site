@@ -5,6 +5,7 @@ import { useTheme } from "@/components/ThemeProvider";
 import { BrandMark } from "@/components/BrandMark";
 import { getArticle } from "@/data/content";
 import { Difficulty, QuizGame, QuizQuestion, quizGames } from "@/data/quiz";
+import QuickGames from "@/components/QuickGames";
 
 type Result = { question: QuizQuestion; correct: boolean; chosen: string };
 const levels: (Difficulty | "Todos")[] = ["Todos", "Iniciante", "Intermédio", "Avançado"];
@@ -38,6 +39,7 @@ export default function Quiz() {
     <header className="quiz-header"><Link to="/"><BrandMark /></Link><div className="quiz-header-actions"><button className="theme-toggle" type="button" onClick={toggleTheme} aria-label="Alternar tema" title="Alternar tema">{theme === "dark" ? <Sun size={16} /> : <Moon size={16} />}</button><Link className="text-link" to="/"><ArrowLeft size={16} /> Voltar ao início</Link></div></header>
     <main className="quiz-page">
       <section className="quiz-hero"><div className="container"><p className="eyebrow"><Zap size={14} /> Centro de desafios</p><h1><span>🎮</span> Modo Quiz</h1><p>Aprender é mais divertido quando colocas os teus conhecimentos à prova. Escolhe um desafio, responde às perguntas e descobre o que ainda tens para aprender.</p></div></section>
+      <QuickGames />
       <section className="quiz-catalog"><div className="container"><div className="quiz-toolbar"><div><p className="eyebrow">Escolhe a tua missão</p><h2>Desafios para<br /><em>mentes curiosas.</em></h2></div><div className="quiz-filters"><label>Categoria<select value={category} onChange={(event) => setCategory(event.target.value)}>{categories.map((item) => <option key={item}>{item}</option>)}</select></label><label>Dificuldade<select value={level} onChange={(event) => setLevel(event.target.value as Difficulty | "Todos")}>{levels.map((item) => <option key={item}>{item}</option>)}</select></label><label className="timed-toggle"><input type="checkbox" checked={timed} onChange={(event) => setTimed(event.target.checked)} /> Desafio contra o tempo</label></div></div><div className="quiz-grid">{visibleGames.map((game) => <GameCard game={game} key={game.id} onStart={() => startGame(game)} />)}</div>{!visibleGames.length && <p className="quiz-empty">Não encontrámos desafios com estes filtros. Experimenta outra combinação.</p>}</div></section>
       <section className="quiz-note"><div className="container"><Trophy size={22} /><p>O teu progresso fica guardado apenas neste navegador. Não precisas de criar uma conta para aprender.</p></div></section>
     </main>
