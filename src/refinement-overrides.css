@@ -42,3 +42,32 @@
 @media(prefers-reduced-motion:reduce){.game-card,.answer-button{transition:none}}
 
 .article-quiz-cta{display:flex;align-items:center;gap:14px;padding:18px 20px;margin:28px 0;border:1px solid #e93d47;background:color-mix(in srgb,#e93d47 10%,var(--paper));transition:transform .2s,background .2s}.article-quiz-cta:hover{transform:translateY(-2px);background:color-mix(in srgb,#e93d47 18%,var(--paper))}.article-quiz-cta>span:first-child{font-size:25px}.article-quiz-cta span:nth-child(2){display:flex;flex-direction:column;gap:3px}.article-quiz-cta small{color:var(--muted);font-size:12px}.article-quiz-cta svg{margin-left:auto;color:#e93d47}.dark-mode .article-quiz-cta{background:#241416}.dark-mode .article-quiz-cta b{color:#fff}
+
+
+/* Final launch polish — mobile navigation, theme control and editorial rhythm. */
+.theme-toggle{display:inline-grid;place-items:center;width:36px;height:36px;border:1px solid #514347;background:transparent;color:#fff;border-radius:50%;transition:background .2s,border-color .2s,transform .2s}
+.theme-toggle:hover{background:#211719;border-color:#e93d47;transform:translateY(-1px)}
+.desktop-nav .theme-toggle{margin-left:-12px}
+.desktop-nav>a.button{white-space:nowrap}
+.header-brand{min-width:0}
+.header-brand .brand-mark--asset{flex:0 0 auto}
+.context-section{background:#f0ece8;border-bottom:1px solid #ded7d2;padding:30px 0}
+.context-inner{display:flex;align-items:center;justify-content:space-between;gap:28px}
+.context-inner>div{max-width:760px}
+.context-inner h2{font-size:clamp(22px,3vw,34px);line-height:1.16;letter-spacing:-.045em;margin:0 0 10px}
+.context-inner>div>p:last-child{color:#667085;line-height:1.55;margin:0;font-size:14px}
+.context-inner .eyebrow{display:flex;align-items:center;gap:8px;margin-bottom:12px;color:#a72f39}
+.context-inner .button{flex:0 0 auto}
+.culture-inner img{box-shadow:0 18px 50px rgba(16,24,40,.14)}
+.community-section .button,.culture-section .button{white-space:nowrap}
+@media(max-width:800px){
+ .theme-toggle{width:40px;height:40px;border-color:#514347}
+ .desktop-nav.mobile-open .theme-toggle{align-self:flex-start}
+ .context-inner{display:block}
+ .context-inner .button{margin-top:18px}
+ .hero-actions{flex-wrap:wrap;gap:14px}
+ .hero-actions .text-link{flex-basis:100%}
+ .question-inner .input-action{display:grid;grid-template-columns:1fr}
+ .input-action .button{justify-content:flex-start;padding:14px 0}
+ .culture-inner{gap:25px}
+}
