@@ -1,32 +1,40 @@
 # Me Faça Entender
 
-**Menos confusão. Mais compreensão.**
+**Uma plataforma de conhecimento, explicação e descoberta.**
 
-O **Me Faça Entender** é uma plataforma digital de aprendizagem e descoberta que transforma assuntos complexos em explicações acessíveis, interessantes e úteis. O projecto combina conteúdos editoriais, curiosidades, exploração por temas, leitura contextualizada de actualidade e experiências interactivas, incluindo o Modo Quiz.
+O Me Faça Entender transforma perguntas e temas complexos em conteúdos claros, acessíveis e interessantes. A plataforma reúne explicações editoriais, artigos, atualidade contextualizada, pesquisa e experiências interativas de aprendizagem.
 
-## O que a plataforma procura oferecer
+## Objetivo
 
-- **Explorar:** descobrir temas de ciência, tecnologia, sociedade, cultura, educação e outros assuntos.
-- **Aprender:** ler explicações claras, artigos e conteúdos organizados por assunto.
-- **Modo Quiz:** testar conhecimentos, responder a desafios e acompanhar resultados.
-- **Actualidade em contexto:** acompanhar temas e notícias através de resumos identificados e ligações às fontes originais.
-- **Personalização:** escolher interesses para orientar sugestões sem limitar a descoberta de novos temas.
-- **Experiências interactivas:** explorar conteúdos visuais, pequenos desafios e recursos de aprendizagem.
+Ajudar qualquer pessoa a compreender melhor o mundo — da ciência e tecnologia à sociedade, cultura, economia e acontecimentos atuais — com linguagem simples, contexto e fontes identificadas.
+
+## Experiência principal
+
+- **Explorar:** descobrir temas, categorias e explicações.
+- **Artigos:** ler conteúdos organizados, com contexto e sugestões relacionadas.
+- **Atualidade:** acompanhar notícias através de resumos e ligações às fontes originais.
+- **Modo Quiz:** testar conhecimentos por tema e nível, rever respostas e acompanhar resultados.
+- **Pesquisa:** encontrar conteúdos internos e consultar referências externas.
+- **Experiências interativas:** pequenas atividades para aprender e experimentar.
 
 ## Relação com Fala!
 
-O Me Faça Entender mantém a sua identidade como plataforma de conhecimento e descoberta. **Fala!** é o projecto complementar dedicado à comunidade, conversas, publicações e debates. Os dois produtos podem partilhar navegação e integração, mas têm propósitos e identidades próprias.
+O Me Faça Entender é a plataforma de conhecimento. **Fala!** é a plataforma independente de conversas, publicações e debates da mesma família de produtos. Um tema ou artigo pode encaminhar o utilizador para continuar a conversa no Fala!, sem confundir as duas experiências.
 
 ## Tecnologia
 
-O projecto utiliza React, TypeScript, Vite, React Router e Tailwind CSS, com componentes acessíveis e ferramentas de interface do ecossistema Radix UI. A publicação de produção é feita através da Vercel.
+- React
+- TypeScript
+- Vite
+- React Router
+- Tailwind CSS
+- Componentes Radix UI
+- TanStack Query
 
 ## Desenvolvimento local
 
-Requisitos: Node.js e npm.
-
 ```bash
-npm install
+npm install --legacy-peer-deps
 npm run dev
 ```
 
@@ -39,18 +47,16 @@ npm run preview
 
 ## Publicação
 
-O repositório está ligado à Vercel. As alterações enviadas para a branch principal podem iniciar uma nova publicação automática.
+O projeto está preparado para publicação através da Vercel, ligado ao repositório GitHub. As variáveis de ambiente necessárias devem ser configuradas no painel do projeto, nunca colocadas diretamente no código.
 
-Site: https://me-faca-entender.vercel.app
+## Princípios editoriais
 
-## Princípios do projecto
+- Explicar com clareza sem simplificar de forma enganadora.
+- Distinguir conteúdos originais de resumos de fontes externas.
+- Identificar e ligar as fontes utilizadas.
+- Não reproduzir integralmente conteúdos de terceiros sem autorização.
+- Construir uma experiência rápida, responsiva e acessível.
 
-- Explicar com clareza, rigor e linguagem acessível.
-- Distinguir conteúdo editorial próprio de informação proveniente de fontes externas.
-- Identificar e ligar às fontes originais quando se apresenta actualidade de terceiros.
-- Manter uma experiência rápida, responsiva e acessível.
-- Não apresentar funcionalidades em preparação como se já estivessem disponíveis.
+---
 
-## Estado
-
-O projecto está em desenvolvimento activo. Funcionalidades, conteúdos e identidade visual continuam a ser refinados.
+Projeto em desenvolvimento. A identidade visual e as funcionalidades continuam a evoluir.
