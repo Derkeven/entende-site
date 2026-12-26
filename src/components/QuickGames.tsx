@@ -122,12 +122,10 @@ function moveBoard(board: Board, direction: Direction): Board {
 }
 function Game2048() {
   const [board, setBoard] = useState<Board>(() => spawn(spawn(emptyBoard())));
-  const [score, setScore] = useState(0);
+
   const play = (direction: Direction) => setBoard(current => {
     const moved = moveBoard(current, direction);
     if (JSON.stringify(moved) === JSON.stringify(current)) return current;
-    const gained = moved.flat().reduce((sum, value) => sum + value, 0) - current.flat().reduce((sum, value) => sum + value, 0);
-    setScore(value => value + gained);
     return spawn(moved);
   });
   useEffect(() => {
@@ -139,10 +137,10 @@ function Game2048() {
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
   });
-  const restart = () => { setBoard(spawn(spawn(emptyBoard()))); setScore(0); };
+  const restart = () => { setBoard(spawn(spawn(emptyBoard()))); };
   const won = board.some(row => row.includes(2048));
   return <div className="quick-game-panel">
-    <div className="quick-game-status"><span>Pontuação: {score}</span><span>{won ? "2048 alcançado!" : "Objetivo: 2048"}</span></div>
+    <div className="quick-game-status"><span>Maior peça: {Math.max(...board.flat())}</span><span>{won ? "2048 alcançado!" : "Objetivo: 2048"}</span></div>
     <div className="board-2048">{board.flatMap((row, y) => row.map((value, x) => <div key={`${y}-${x}`} className={`tile-2048 tile-2048--${value || "empty"}`}>{value || ""}</div>))}</div>
     <div className="board-controls"><button onClick={() => play("left")} aria-label="Mover esquerda"><ArrowLeft/></button><div><button onClick={() => play("up")} aria-label="Mover cima"><ArrowUp/></button><button onClick={() => play("down")} aria-label="Mover baixo"><ArrowDown/></button></div><button onClick={() => play("right")} aria-label="Mover direita"><ArrowRight/></button></div>
     <p className="quick-game-hint">Usa as setas ou os controlos. Junta números iguais para formar valores maiores.</p>
