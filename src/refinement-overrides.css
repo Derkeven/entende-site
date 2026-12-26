@@ -443,3 +443,31 @@ html{scroll-behavior:smooth;scroll-padding-top:92px}
 .visual-reaction-more:hover{transform:translateY(2px);color:#d65a5f;border-color:#d65a5f}
 .reaction-wrap{display:flex;align-items:center;flex-shrink:0}
 .dark-mode .visual-reaction-more{background:#202b3b;border-color:#3a4658;color:#dbe2ec}
+
+
+/* Homepage curation: fewer sections, shorter prompts, one clear action per area. */
+.search-more-note{grid-column:1/-1;margin:0;padding:8px 0 18px;color:var(--muted);font-size:11px}
+.search-results .empty-result{grid-column:1/-1;padding:18px 0;margin:0;font-size:13px}
+.current-topics-section .discussion-topic p{display:none}
+.current-topics-section .daily-question-panel>p:not(.eyebrow){display:none}
+.current-topics-section .discussion-topic h4{margin-bottom:0}
+.categories-section .section-heading{margin-bottom:22px}
+.categories-section .category-list{gap:12px}
+.categories-section .category-row{min-height:76px}
+.articles-section .section-heading{margin-bottom:24px}
+.articles-section .heading-note{max-width:38ch;font-size:13px}
+.community-section,.culture-section{padding:56px 0}
+.culture-inner img{max-width:330px!important;max-height:220px;object-fit:contain}
+.about-section{padding:58px 0}
+.search-section{padding:50px 0}
+.search-controls{margin-bottom:14px}
+.search-results{min-height:38px}
+.footer-links a{transition:color .2s ease}
+.footer-links a:hover{color:#e98a83}
+@media(max-width:700px){
+ .categories-section .category-row{min-height:64px}
+ .articles-section .section-heading{display:flex;flex-direction:column;align-items:flex-start}
+ .search-section{padding:42px 0}
+ .community-section,.culture-section,.about-section{padding:46px 0}
+ .culture-inner img{max-height:175px}
+}
