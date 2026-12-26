@@ -16,9 +16,9 @@ const timeContent: Record<TimePeriod, { label: string; messages: string[]; sugge
 function currentPeriod(): TimePeriod { const hour = new Date().getHours(); if (hour >= 6 && hour < 12) return "morning"; if (hour >= 12 && hour < 18) return "afternoon"; if (hour >= 18 && hour < 22) return "evening"; return "night"; }
 
 const WA = "https://wa.me/5512997645146";
-const FACEBOOK_PAGE = "https://www.facebook.com/profile.php?id=100064152035520";
+const FACEBOOK_PAGE = "https://www.facebook.com/share/1JRKkxGoLm/?mibextid=wwXIfr";
 const FACEBOOK_CREATOR = "https://www.facebook.com/DerkevenFeliz";
-const YOUTUBE_CHANNEL_URL = ""; // inserir o canal oficial quando o proprietário enviar o link
+const YOUTUBE_CHANNEL_URL = "https://www.youtube.com/@Mefa%C3%A7amentender";
 // Definir VITE_VERDES_URL no alojamento para ligar o site à plataforma publicada.
 const VERDES_URL = import.meta.env.VITE_VERDES_URL || "";
 
@@ -196,6 +196,86 @@ function ReferenceSearch() {
   return <section className="reference-search"><div className="container"><div className="section-heading"><div><p className="eyebrow">Pesquisa alargada</p><h2>Não encontraste?<br/><em>Vamos procurar.</em></h2></div><p className="heading-note">Procuramos referências externas e mostramos uma síntese curta com ligação à fonte.</p></div><label className="reference-input-label">O que queres compreender?<input value={term} onChange={event => setTerm(event.target.value)} placeholder="Escreve um tema, conceito ou pergunta…"/></label>{loading && <p className="empty-result">A procurar fontes de referência…</p>}<div className="reference-results">{items.map(item => <a className="reference-result" href={item.fullurl || "https://pt.wikipedia.org/wiki/" + encodeURIComponent(item.title)} target="_blank" rel="noreferrer" key={item.pageid}><span><b>{item.title}</b><small>{(item.extract || "Abre a referência para consultar o conteúdo completo.").slice(0,260)}…</small><em>Fonte: Wikipédia · Consultar original <ArrowUpRight size={14}/></em></span><ArrowUpRight size={17}/></a>)}</div><small className="reference-note">Esta pesquisa usa a API pública da Wikipédia em português. Apresentamos excertos e referências, não copiamos artigos completos nem atribuímos textos de terceiros ao Me Faça Entender.</small></div></section>;
 }
 
+
+type LiveHeadline = { title: string; link: string; source: string; date: string; category: string };
+const newsFeeds = [
+  { source: "BBC Brasil", category: "Mundo", url: "https://feeds.bbci.co.uk/portuguese/rss.xml" },
+  { source: "BBC Tecnologia", category: "Tecnologia", url: "https://feeds.bbci.co.uk/news/technology/rss.xml" },
+  { source: "BBC Futebol", category: "Futebol", url: "https://feeds.bbci.co.uk/sport/football/rss.xml" },
+];
+const discussionPrompts = [
+  { category: "Tecnologia", question: "A inteligência artificial deve poder fazer trabalhos escolares pelos alunos?", left: "Sim, como ferramenta", right: "Não, prejudica a aprendizagem" },
+  { category: "Sociedade", question: "As redes sociais aproximam as pessoas ou aumentam a solidão?", left: "Aproximam", right: "Afastam" },
+  { category: "Desporto", question: "O futebol moderno valoriza mais o dinheiro do que o talento?", left: "Mais dinheiro", right: "O talento continua a contar" },
+  { category: "Saúde", question: "A informação de saúde nas redes sociais ajuda mais do que confunde?", left: "Ajuda", right: "Confunde" },
+  { category: "Educação", question: "As escolas devem ensinar literacia financeira desde cedo?", left: "Sim", right: "Não é prioridade" },
+  { category: "Atualidade", question: "Os governos devem regular mais as grandes plataformas digitais?", left: "Sim, proteger cidadãos", right: "Não, preservar liberdade" },
+];
+
+function CurrentTopicsSection() {
+  const [headlines, setHeadlines] = useState<LiveHeadline[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [feedError, setFeedError] = useState(false);
+  const daily = discussionPrompts[new Date().getDate() % discussionPrompts.length];
+
+  useEffect(() => {
+    let active = true;
+    const load = async () => {
+      const batches = await Promise.allSettled(newsFeeds.map(async feed => {
+        const response = await fetch("https://proxy.cors.dev/" + feed.url, { credentials: "omit" });
+        if (!response.ok) throw new Error("Feed indisponível");
+        const xml = new DOMParser().parseFromString(await response.text(), "application/xml");
+        if (xml.querySelector("parsererror")) throw new Error("Feed inválido");
+        return Array.from(xml.querySelectorAll("item")).slice(0, 5).map(item => ({
+          title: item.querySelector("title")?.textContent?.trim() || "",
+          link: item.querySelector("link")?.textContent?.trim() || "",
+          date: item.querySelector("pubDate")?.textContent?.trim() || "",
+          source: feed.source,
+          category: feed.category,
+        })).filter(item => item.title && item.link);
+      }));
+      if (!active) return;
+      const available = batches.flatMap(batch => batch.status === "fulfilled" ? batch.value : []);
+      available.sort((a,b) => new Date(b.date).getTime() - new Date(a.date).getTime());
+      setHeadlines(available.slice(0, 6));
+      setFeedError(available.length === 0);
+      setLoading(false);
+    };
+    load();
+    const timer = window.setInterval(load, 15 * 60 * 1000);
+    return () => { active = false; window.clearInterval(timer); };
+  }, []);
+
+  return <section className="current-topics-section" id="atualidade">
+    <div className="container">
+      <div className="section-heading current-topics-heading">
+        <div><p className="eyebrow">O mundo não pára</p><h2>O que está a<br/><em>acontecer agora?</em></h2></div>
+        <p className="heading-note">Notícias para acompanhar, ideias para questionar e temas para conversar. Consulta sempre a publicação original e o seu contexto.</p>
+      </div>
+      <div className="current-topics-grid">
+        <div className="live-news-panel">
+          <div className="live-news-top"><span><i/> EM ATUALIZAÇÃO</span><small>Fontes externas · títulos e ligações</small></div>
+          {loading && <p className="news-state">A procurar as últimas notícias…</p>}
+          {!loading && headlines.length > 0 && <div className="live-headlines">{headlines.map((item,index)=><a className="live-headline" href={item.link} target="_blank" rel="noreferrer" key={item.link}><span className="headline-index">{String(index+1).padStart(2,"0")}</span><span><small>{item.category} · {item.source}</small><b>{item.title}</b><em>{item.date ? new Date(item.date).toLocaleDateString("pt-PT") : "Ver publicação"} <ArrowUpRight size={13}/></em></span></a>)}</div>}
+          {!loading && feedError && <div className="news-fallback"><b>As notícias não carregaram desta vez.</b><p>As perguntas e os temas de debate continuam disponíveis. Podes consultar as fontes diretamente.</p><a href="https://www.bbc.com/portuguese" target="_blank" rel="noreferrer">BBC Brasil <ArrowUpRight size={13}/></a></div>}
+          <small className="news-credit">Os títulos pertencem aos respetivos órgãos de comunicação. O Me Faça Entender apresenta apenas chamadas e ligações para as fontes.</small>
+        </div>
+        <aside className="daily-question-panel">
+          <p className="eyebrow eyebrow--yellow">Pergunta do dia · {daily.category}</p>
+          <span className="daily-question-mark">?</span>
+          <h3>{daily.question}</h3>
+          <div className="daily-question-options"><span>{daily.left}</span><span>{daily.right}</span></div>
+          <p>Não há resposta automática. O importante é apresentar razões, ouvir outras perspetivas e rever a própria opinião.</p>
+          <a className="button" href="#comunidade">Levar para a conversa <ArrowUpRight size={16}/></a>
+        </aside>
+      </div>
+      <div className="discussion-topics"><div className="discussion-topics-heading"><div><p className="eyebrow">Assuntos para explorar</p><h3>Nem tudo é notícia. Tudo pode gerar uma boa pergunta.</h3></div><a href="/modo-quiz" className="text-link">Testar conhecimentos <ArrowUpRight size={15}/></a></div>
+        <div className="discussion-topic-grid">{discussionPrompts.map((item,index)=><article className="discussion-topic" key={item.question}><span>{item.category} · 0{index+1}</span><h4>{item.question}</h4><p><b>Perspetiva A:</b> {item.left}</p><p><b>Perspetiva B:</b> {item.right}</p></article>)}</div>
+      </div>
+    </div>
+  </section>;
+}
+
 function CategorySection() { return <section id="explorar" className="section categories-section"><div className="container"><div className="section-heading"><div><p className="eyebrow">Escolhe o teu caminho</p><h2>O que queres<br /><em>entender</em> hoje?</h2></div><p className="heading-note">Não há perguntas demasiado básicas.<br />Só respostas que ainda não encontrámos.</p></div><Reveal className="category-list">{categories.map(([number, title, desc]) => <a href="#artigos" className={`category-row category-row--${Number(number) % 2 ? "light" : "yellow"}`} key={number}><span className="category-number">{number}</span><span className="category-title">{title}</span><span className="category-desc">{desc}</span><ChevronRight className="category-arrow" size={22} /></a>)}</Reveal></div></section>; }
 
 
@@ -218,8 +298,8 @@ function PodcastSection() { return <section id="podcast" className="podcast-sect
 
 
 function MediaSection() {
-  const [liked,setLiked]=useState<string[]>([]);
-  const [counts,setCounts]=useState<Record<string,number>>({});
+  const [reactions,setReactions]=useState<Record<string,string>>({});
+  const [reactionOpen,setReactionOpen]=useState<string|null>(null);
   const [selected,setSelected]=useState<{src:string;title:string;description:string}|null>(null);
   const gallery=[
     {src:"/images/hero-understanding.png",title:"O prazer de compreender",description:"Ideias complexas ficam mais próximas quando são explicadas com clareza."},
@@ -227,12 +307,13 @@ function MediaSection() {
     {src:"/images/editorial-collection.png",title:"Conhecimento em imagens",description:"Aprender também é observar, comparar e fazer novas perguntas."},
     {src:"/images/hero-banner.png",title:"Perguntas que abrem caminhos",description:"A curiosidade é o primeiro passo para descobrir algo novo."}
   ];
-  const toggleLike=(src:string)=>{const active=liked.includes(src);setLiked(current=>active?current.filter(x=>x!==src):[...current,src]);setCounts(current=>({...current,[src]:Math.max(0,(current[src]??0)+(active?-1:1))}));};
+  const reactionOptions=[{emoji:"👆🏾",label:"Gosto"},{emoji:"🙏🏽",label:"Obrigado"},{emoji:"✍🏼",label:"Interessante"},{emoji:"🫶🏾",label:"Adoro"},{emoji:"🙃",label:"Surpresa"},{emoji:"😑",label:"Não concordo"},{emoji:"👇🏻",label:"Quero saber mais"},{emoji:"👏🏿",label:"Parabéns"}];
+  const chooseReaction=(src:string,emoji:string)=>{setReactions(current=>{const next={...current};if(next[src]===emoji)delete next[src];else next[src]=emoji;return next;});setReactionOpen(null);};
   return <section className="media-section"><div className="container"><div className="section-heading"><div><p className="eyebrow">Mais formas de descobrir</p><h2>Ver, ouvir,<br/><em>sentir ideias.</em></h2></div><p className="heading-note">Imagens com contexto, vídeos e pequenas histórias visuais para aprender sem tornar tudo pesado.</p></div>
-    <div id="videos" className="video-feature"><div className="video-feature-copy"><span className="media-kicker">VÍDEOS DO ME FAÇA ENTENDER</span><h3>Ideias explicadas em movimento.</h3><p>Quando enviares o endereço do teu canal, esta área passa a destacar os teus próprios vídeos.</p><a className="button" href={YOUTUBE_CHANNEL_URL || "#contacto"} target={YOUTUBE_CHANNEL_URL?"_blank":undefined} rel={YOUTUBE_CHANNEL_URL?"noreferrer":undefined}> {YOUTUBE_CHANNEL_URL?"Visitar o canal oficial":"Adicionar canal oficial"} <Play size={16}/></a></div><a className="video-visual" href={YOUTUBE_CHANNEL_URL || "#contacto"} aria-label="Abrir canal oficial do YouTube"><span className="video-play"><Play fill="currentColor" size={26}/></span><span className="video-label">VÍDEOS · EXPLICAÇÕES · CURIOSIDADES</span></a></div>
-    <div id="galeria" className="gallery-heading"><div><p className="eyebrow">Galeria visual</p><h3>Uma ideia em cada imagem.</h3></div><span>{gallery.length} imagens</span></div>
-    <div className="visual-gallery">{gallery.map(item=><article className="visual-card" key={item.src}><button className="visual-image-button" type="button" onClick={()=>setSelected(item)} aria-label={`Ampliar: ${item.title}`}><img src={item.src} alt={item.title} loading="lazy"/></button><div className="visual-card-info"><div><b>{item.title}</b><p>{item.description}</p></div><button type="button" className={liked.includes(item.src)?"visual-like is-liked":"visual-like"} onClick={()=>toggleLike(item.src)} aria-pressed={liked.includes(item.src)}><span aria-hidden="true">♥</span><small>{liked.includes(item.src)?"Gostei":"Gosto"} · {counts[item.src]??0}</small></button></div></article>)}</div>
-    <p className="gallery-note">As imagens originais foram mantidas. Os gostos desta versão são locais ao navegador; mais tarde serão associados às contas do Dorvan.</p>
+    <div id="videos" className="video-feature"><div className="video-feature-copy"><span className="media-kicker">VÍDEOS DO ME FAÇA ENTENDER</span><h3>Ideias explicadas em movimento.</h3><p>Acompanha o canal oficial e descobre explicações, curiosidades e novas ideias em vídeo.</p><a className="button" href={YOUTUBE_CHANNEL_URL} target="_blank" rel="noreferrer">Visitar o canal oficial <Play size={16}/></a></div><a className="video-visual" href={YOUTUBE_CHANNEL_URL} target="_blank" rel="noreferrer" aria-label="Abrir canal oficial do YouTube"><span className="video-play"><Play fill="currentColor" size={26}/></span><span className="video-label">VÍDEOS · EXPLICAÇÕES · CURIOSIDADES</span></a></div>
+    <div className="gallery-heading"><div><p className="eyebrow">Galeria visual</p><h3>Uma ideia em cada imagem.</h3></div><span>{gallery.length} imagens</span></div>
+    <div className="visual-gallery">{gallery.map(item=><article className="visual-card" key={item.src}><button className="visual-image-button" type="button" onClick={()=>setSelected(item)} aria-label={`Ampliar: ${item.title}`}><img src={item.src} alt={item.title} loading="lazy"/></button><div className="visual-card-info"><div><b>{item.title}</b><p>{item.description}</p></div><div className="reaction-wrap"><button type="button" className={reactions[item.src]?"visual-like is-liked":"visual-like"} onClick={()=>setReactionOpen(reactionOpen===item.src?null:item.src)} aria-expanded={reactionOpen===item.src}><span aria-hidden="true">{reactions[item.src]||"＋"}</span><small>{reactions[item.src]?"Reação escolhida":"Reagir"}</small></button>{reactionOpen===item.src&&<div className="reaction-picker" role="group" aria-label="Escolher reação">{reactionOptions.map(option=><button type="button" key={option.emoji} title={option.label} aria-label={option.label} aria-pressed={reactions[item.src]===option.emoji} onClick={()=>chooseReaction(item.src,option.emoji)}>{option.emoji}</button>)}</div>}</div></div></article>)}</div>
+    <p className="gallery-note">Escolhe uma reação para cada imagem. Nesta fase, a escolha fica guardada apenas no teu navegador; as reações de comunidade serão ligadas às contas do Dorvan.</p>
   </div>{selected&&<div className="visual-lightbox" role="dialog" aria-modal="true" aria-label={selected.title} onClick={()=>setSelected(null)}><div className="visual-lightbox-panel" onClick={event=>event.stopPropagation()}><button className="visual-lightbox-close" type="button" onClick={()=>setSelected(null)} aria-label="Fechar imagem">×</button><img src={selected.src} alt={selected.title}/><h3>{selected.title}</h3><p>{selected.description}</p></div></div>}</section>;
 }
 function DebatePreview() {
@@ -291,7 +372,7 @@ function HowSection() {
   return <section className="section how-section"><div className="container how-grid"><div><p className="eyebrow">Desmontar para compreender</p><h2>Como<br /><em>funciona?</em></h2><p className="how-intro">Explicações visuais, passo a passo, para aquelas coisas que sempre quiseste perceber.</p><a href="#artigos" className="text-link">Ver explicações <ArrowUpRight size={17} /></a></div><div className="steps-visual">{steps.map(([number, label, title, detail]) => { const isExpanded = expandedStep === number; return <div className={`step ${isExpanded ? "step--expanded" : ""}`} key={number}><button className="step-trigger" type="button" aria-expanded={isExpanded} onClick={() => setExpandedStep(isExpanded ? null : number)}><b>{number}</b><span>{label}</span><strong>{title}</strong><ChevronRight size={16} /></button>{isExpanded && <p className="step-detail">{detail}</p>}</div>; })}</div></div></section>;
 }
 
-function AboutSection() { return <section id="sobre" className="about-section"><div className="container about-grid"><div className="about-stamp">MFE<br /><span>DESDE<br />AGORA</span></div><div><p className="eyebrow eyebrow--yellow">Sobre a marca</p><h2>Entender muda<br />a forma como vemos<br /><em>o mundo.</em></h2><div className="about-text"><p>Vivemos rodeados de informação, opiniões, notícias, tendências e conceitos que nem sempre são fáceis de compreender.</p><p>A Me Faça Entender nasce com uma missão: transformar essa complexidade em conhecimento acessível.</p><p>Exploramos ideias, explicamos conceitos, investigamos curiosidades e procuramos respostas. Da ciência aos memes, da tecnologia à sociedade, queremos ajudar-te a compreender melhor o mundo em que vives.</p><p>Porque saber é importante. Mas entender faz a diferença.</p><p className="founder">— Derkeven Feliz, fundador</p></div></div></div></section>; }
+function AboutSection() { return <section id="sobre" className="about-section"><div className="container about-grid"><div className="about-stamp">MFE<br /><span>DESDE<br />AGORA</span></div><div><p className="eyebrow eyebrow--yellow">Sobre a marca</p><h2>Compreender muda<br />a forma como olhamos<br /><em>o mundo.</em></h2><div className="about-text"><p>Vivemos rodeados de informação, opiniões, notícias, tendências e conceitos que nem sempre são fáceis de compreender.</p><p>A Me Faça Entender nasce com uma missão: transformar essa complexidade em conhecimento acessível.</p><p>Exploramos ideias, explicamos conceitos, investigamos curiosidades e procuramos respostas. Da ciência aos memes, da tecnologia à sociedade, queremos ajudar-te a compreender melhor o mundo em que vives.</p><p>Porque saber é importante. Mas entender faz a diferença.</p><p className="founder">— Derkeven Feliz, fundador</p></div></div></div></section>; }
 
 function QuestionForm({ articles }: { articles: Article[] }) {
   const [question, setQuestion] = useState("");
