@@ -214,7 +214,6 @@ const discussionPrompts = [
 ];
 
 function CurrentTopicsSection() {
-  const [readerOpen, setReaderOpen] = useState(false);
   const [headlines, setHeadlines] = useState<LiveHeadline[]>([]);
   const [loading, setLoading] = useState(true);
   const [feedError, setFeedError] = useState(false);
