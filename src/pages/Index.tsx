@@ -298,7 +298,8 @@ function PodcastSection() { return <section id="podcast" className="podcast-sect
 
 
 function MediaSection() {
-  const [reactions,setReactions]=useState<Record<string,string>>({});
+  const [reactions,setReactions]=useState<Record<string,string>>(()=>{try{return JSON.parse(window.localStorage.getItem("mfe-gallery-reactions")||"{}");}catch{return {};}});
+  useEffect(()=>{window.localStorage.setItem("mfe-gallery-reactions",JSON.stringify(reactions));},[reactions]);
   const [reactionOpen,setReactionOpen]=useState<string|null>(null);
   const [selected,setSelected]=useState<{src:string;title:string;description:string}|null>(null);
   const gallery=[
@@ -313,7 +314,7 @@ function MediaSection() {
     <div id="videos" className="video-feature"><div className="video-feature-copy"><span className="media-kicker">VÍDEOS DO ME FAÇA ENTENDER</span><h3>Ideias explicadas em movimento.</h3><p>Acompanha o canal oficial e descobre explicações, curiosidades e novas ideias em vídeo.</p><a className="button" href={YOUTUBE_CHANNEL_URL} target="_blank" rel="noreferrer">Visitar o canal oficial <Play size={16}/></a></div><a className="video-visual" href={YOUTUBE_CHANNEL_URL} target="_blank" rel="noreferrer" aria-label="Abrir canal oficial do YouTube"><span className="video-play"><Play fill="currentColor" size={26}/></span><span className="video-label">VÍDEOS · EXPLICAÇÕES · CURIOSIDADES</span></a></div>
     <div className="gallery-heading"><div><p className="eyebrow">Galeria visual</p><h3>Uma ideia em cada imagem.</h3></div><span>{gallery.length} imagens</span></div>
     <div className="visual-gallery">{gallery.map(item=><article className="visual-card" key={item.src}><button className="visual-image-button" type="button" onClick={()=>setSelected(item)} aria-label={`Ampliar: ${item.title}`}><img src={item.src} alt={item.title} loading="lazy"/></button><div className="visual-card-info"><div><b>{item.title}</b><p>{item.description}</p></div><div className="reaction-wrap"><button type="button" className={reactions[item.src]?"visual-like is-liked":"visual-like"} onClick={()=>setReactionOpen(reactionOpen===item.src?null:item.src)} aria-expanded={reactionOpen===item.src}><span aria-hidden="true">{reactions[item.src]||"＋"}</span><small>{reactions[item.src]?"Reação escolhida":"Reagir"}</small></button>{reactionOpen===item.src&&<div className="reaction-picker" role="group" aria-label="Escolher reação">{reactionOptions.map(option=><button type="button" key={option.emoji} title={option.label} aria-label={option.label} aria-pressed={reactions[item.src]===option.emoji} onClick={()=>chooseReaction(item.src,option.emoji)}>{option.emoji}</button>)}</div>}</div></div></article>)}</div>
-    <p className="gallery-note">Escolhe uma reação para cada imagem. Nesta fase, a escolha fica guardada apenas no teu navegador; as reações de comunidade serão ligadas às contas do Dorvan.</p>
+    <p className="gallery-note">Escolhe uma reação para cada imagem. A tua escolha fica guardada neste navegador; as reações partilhadas entre pessoas serão ligadas às contas do Dorvan.</p>
   </div>{selected&&<div className="visual-lightbox" role="dialog" aria-modal="true" aria-label={selected.title} onClick={()=>setSelected(null)}><div className="visual-lightbox-panel" onClick={event=>event.stopPropagation()}><button className="visual-lightbox-close" type="button" onClick={()=>setSelected(null)} aria-label="Fechar imagem">×</button><img src={selected.src} alt={selected.title}/><h3>{selected.title}</h3><p>{selected.description}</p></div></div>}</section>;
 }
 function DebatePreview() {
