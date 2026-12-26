@@ -99,7 +99,7 @@ export const articles: Article[] = [
     sources: [source("National Sleep Foundation — Sleep topics", "https://www.thensf.org/sleep-topics/")]
   },
   {
-    slug:"iphone-ou-android",title:"iPhone ou Android: qual faz mais sentido para ti?",category:"Tecnologia do dia a dia",description:"Compara liberdade, atualizações, preço, câmaras e integração antes de escolher.",time:"6 min",image:"/images/article-internet.svg",accent:"blue",tags:["smartphones","tecnologia","compras"],
+    slug:"iphone-ou-android",title:"iPhone ou Android: qual faz mais sentido para ti?",category:"Tecnologia do dia a dia",description:"Compara liberdade, atualizações, preço, câmaras e integração antes de escolher.",time:"6 min",image:"https://images.unsplash.com/photo-1654604465892-5cbd95617c71?auto=format&fit=crop&w=1200&q=80",accent:"blue",tags:["smartphones","tecnologia","compras"],
     intro:"Não existe um vencedor universal entre iPhone e Android. A escolha depende do orçamento, dos dispositivos que já usas, do tempo que pretendes manter o telemóvel e do que valorizas: simplicidade, personalização, suporte ou variedade de preços.",
     sections:[
       {title:"O que muda na experiência?",paragraphs:["O iPhone combina hardware e software controlados pela Apple, com uma experiência consistente e integração próxima com outros produtos da marca. Android é usado por fabricantes diferentes, por isso oferece mais variedade de formatos, preços e personalizações.","A experiência concreta depende do modelo. Um Android topo de gama pode superar um iPhone antigo em algumas áreas, enquanto um iPhone recente pode receber suporte durante vários anos."]},
@@ -110,7 +110,7 @@ export const articles: Article[] = [
     sources:[source("Android — Escolher um dispositivo","https://www.android.com/"),source("Apple — iPhone","https://www.apple.com/iphone/")]
   },
   {
-    slug:"escolher-auscultadores",title:"Como escolher bons fones sem gastar dinheiro à toa",category:"Tecnologia do dia a dia",description:"Cancelamento de ruído, autonomia, conforto e qualidade: o que realmente importa?",time:"5 min",image:"/images/article-internet.svg",accent:"cream",tags:["áudio","tecnologia","compras"],
+    slug:"escolher-auscultadores",title:"Como escolher bons fones sem gastar dinheiro à toa",category:"Tecnologia do dia a dia",description:"Cancelamento de ruído, autonomia, conforto e qualidade: o que realmente importa?",time:"5 min",image:"https://images.unsplash.com/photo-1625786682948-2168238883d2?auto=format&fit=crop&w=1200&q=80",accent:"cream",tags:["áudio","tecnologia","compras"],
     intro:"Um bom par de fones não é necessariamente o mais caro. O tipo de utilização, o conforto, a autonomia, a qualidade do microfone e a possibilidade de substituir almofadas ou pontas podem fazer mais diferença do que uma lista de especificações.",
     sections:[
       {title:"Começa pelo uso",paragraphs:["Para chamadas, procura microfones claros e bom isolamento do vento. Para transportes, o cancelamento ativo de ruído pode ajudar. Para desporto, estabilidade, resistência ao suor e encaixe seguro são prioridades.","Fones grandes costumam oferecer bateria maior e conforto diferente dos modelos pequenos. Experimentar o encaixe, quando possível, evita compras que acabam esquecidas numa gaveta."]},
@@ -144,7 +144,7 @@ export const articles: Article[] = [
   },
 
   {
-    slug:"alimentacao-equilibrada",title:"O que é uma alimentação equilibrada?",category:"Saúde e fitness",description:"Princípios simples para compreender variedade, equilíbrio e escolhas alimentares.",time:"5 min",image:"/images/article-sleep.svg",accent:"cream",tags:["nutrição","saúde","alimentação"],
+    slug:"alimentacao-equilibrada",title:"O que é uma alimentação equilibrada?",category:"Saúde e fitness",description:"Princípios simples para compreender variedade, equilíbrio e escolhas alimentares.",time:"5 min",image:"https://images.unsplash.com/photo-1490645935967-10de6ba17061?auto=format&fit=crop&w=1200&q=80",accent:"cream",tags:["nutrição","saúde","alimentação"],
     intro:"Uma alimentação equilibrada não depende de um alimento milagroso nem de regras extremas. O princípio é combinar variedade, adequação às necessidades individuais e hábitos que possam ser mantidos ao longo do tempo.",
     sections:[
       {title:"Variedade antes de promessas",paragraphs:["Frutas, hortícolas, leguminosas, cereais integrais e fontes adequadas de proteína podem fazer parte de padrões alimentares saudáveis. As necessidades variam com idade, atividade, cultura, disponibilidade e condições individuais.","Desconfia de dietas que prometem resultados rápidos, proíbem grupos inteiros de alimentos sem razão clínica ou vendem suplementos como solução universal."]},
@@ -155,7 +155,7 @@ export const articles: Article[] = [
     sources:[source("OMS — Healthy diet","https://www.who.int/news-room/fact-sheets/detail/healthy-diet")]
   },
   {
-    slug:"comecar-a-treinar",title:"Como começar a treinar sem complicar?",category:"Saúde e fitness",description:"Consistência, progressão e recuperação: três ideias para criar uma rotina sustentável.",time:"5 min",image:"/images/article-sleep.svg",accent:"yellow",tags:["fitness","treino","atividade física"],
+    slug:"comecar-a-treinar",title:"Como começar a treinar sem complicar?",category:"Saúde e fitness",description:"Consistência, progressão e recuperação: três ideias para criar uma rotina sustentável.",time:"5 min",image:"https://images.unsplash.com/photo-1704223523518-e3ce27879f99?auto=format&fit=crop&w=1200&q=80",accent:"yellow",tags:["fitness","treino","atividade física"],
     intro:"Começar a treinar não exige um plano extremo. Uma rotina simples, ajustada à condição física e aumentada gradualmente, tende a ser mais sustentável do que tentar fazer tudo de uma vez.",
     sections:[
       {title:"Começa com o que consegues repetir",paragraphs:["Escolhe atividades adequadas ao teu nível, como caminhar, exercícios com o peso do corpo ou desporto recreativo. Define dias e horários realistas e regista como te sentes.","Aumenta duração ou intensidade gradualmente. Dor forte, tonturas ou falta de ar fora do habitual são sinais para parar e procurar orientação."]},
@@ -166,7 +166,7 @@ export const articles: Article[] = [
     sources:[source("OMS — Physical activity","https://www.who.int/news-room/fact-sheets/detail/physical-activity")]
   },
   {
-    slug:"entender-xg-futebol",title:"O que significa xG no futebol?",category:"Desporto e futebol",description:"Uma estatística que ajuda a avaliar a qualidade das oportunidades de golo.",time:"4 min",image:"/images/article-brain.svg",accent:"blue",tags:["futebol","estatística","desporto"],
+    slug:"entender-xg-futebol",title:"O que significa xG no futebol?",category:"Desporto e futebol",description:"Uma estatística que ajuda a avaliar a qualidade das oportunidades de golo.",time:"4 min",image:"https://images.unsplash.com/photo-1706675780107-7c43cc487928?auto=format&fit=crop&w=1200&q=80",accent:"blue",tags:["futebol","estatística","desporto"],
     intro:"xG significa expected goals, ou golos esperados. É uma estimativa da probabilidade de uma oportunidade terminar em golo, calculada a partir de características do remate e do contexto da jogada.",
     sections:[
       {title:"Uma probabilidade, não uma previsão",paragraphs:["Um remate com xG de 0,30 representa, no modelo utilizado, uma oportunidade que seria convertida aproximadamente três vezes em cada dez situações semelhantes. Não quer dizer que o jogador tenha marcado 30% de um golo.","Os modelos podem considerar distância, ângulo, tipo de assistência, parte do corpo e pressão defensiva. Cada fornecedor pode usar variáveis e métodos diferentes."]},
@@ -177,7 +177,7 @@ export const articles: Article[] = [
     sources:[source("Stats Perform — Expected Goals","https://www.statsperform.com/")]
   },
   {
-    slug:"estudar-com-mais-eficacia",title:"Como estudar para aprender, não apenas decorar",category:"Educação e aprendizagem",description:"Prática de recuperação, pausas e revisão espaçada podem tornar o estudo mais ativo.",time:"6 min",image:"/images/article-brain.svg",accent:"yellow",tags:["escola","estudo","aprendizagem"],
+    slug:"estudar-com-mais-eficacia",title:"Como estudar para aprender, não apenas decorar",category:"Educação e aprendizagem",description:"Prática de recuperação, pausas e revisão espaçada podem tornar o estudo mais ativo.",time:"6 min",image:"https://images.unsplash.com/photo-1759984782211-3a02ca78e6ac?auto=format&fit=crop&w=1200&q=80",accent:"yellow",tags:["escola","estudo","aprendizagem"],
     intro:"Ler a mesma página muitas vezes pode criar sensação de familiaridade sem garantir que consegues explicar o conteúdo. Estudar de forma ativa significa tentar recordar, resolver e explicar antes de consultar novamente os apontamentos.",
     sections:[
       {title:"Testa o que sabes",paragraphs:["Fecha o manual e tenta responder a perguntas, resolver um exercício ou explicar a matéria com as tuas palavras. Depois compara a resposta com os apontamentos e corrige o que faltou.","Errar durante a prática pode revelar exatamente o que ainda precisas de aprender. O objetivo não é decorar a resposta, mas perceber o raciocínio."]},
