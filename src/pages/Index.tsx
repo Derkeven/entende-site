@@ -85,7 +85,8 @@ function ContextSection() {
   const [messageIndex, setMessageIndex] = useState(() => Number(window.localStorage.getItem("mfe-message-index") || 0));
   useEffect(() => { const timer = window.setInterval(() => setPeriod(currentPeriod()), 60000); return () => window.clearInterval(timer); }, []);
   const content = timeContent[period];
-  const nextMessage = () => { let next = Math.floor(Math.random() * content.messages.length);\n    if (content.messages.length > 1 && next === messageIndex) next = (next + 1) % content.messages.length; setMessageIndex(next); window.localStorage.setItem("mfe-message-index", String(next)); };
+  const nextMessage = () => { let next = Math.floor(Math.random() * content.messages.length);
+    if (content.messages.length > 1 && next === messageIndex) next = (next + 1) % content.messages.length; setMessageIndex(next); window.localStorage.setItem("mfe-message-index", String(next)); };
   return <section className="context-section" aria-live="polite"><div className="container context-inner"><div><p className="eyebrow"><Sparkles size={14} /> {content.label}</p><h2>{content.messages[messageIndex % content.messages.length]}</h2><p>{content.suggestion} O conteúdo adapta-se ao teu horário local, sem alterar o tema que escolheste.</p></div><button className="button button--outline" type="button" onClick={nextMessage}><RefreshCw size={16} /> Outra mensagem</button></div></section>;
 }
 
