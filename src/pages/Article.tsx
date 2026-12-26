@@ -130,7 +130,7 @@ export default function Article() {
             <ArrowUpRight size={18} />
           </Link>
 
-          <a className="article-quiz-cta" href="https://fala-me-facam.vercel.app/debates">
+          <a className="article-quiz-cta" href="https://dorvan-me-facam.vercel.app/debates">
             <span>💬</span>
             <span>
               <b>Leva esta ideia para o Fala!</b>
