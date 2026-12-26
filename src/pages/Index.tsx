@@ -199,69 +199,40 @@ function CategorySection() { return <section id="explorar" className="section ca
 
 
 function FeaturedArticles({ articles }: { articles: Article[] }) {
-  return (
-    <section id="artigos" className="section articles-section">
-      <div className="container">
-        <div className="section-heading section-heading--row">
-          <div>
-            <p className="eyebrow">Da nossa mesa de trabalho</p>
-            <h2>Vale a pena<br /><em>entender.</em></h2>
-          </div>
-          <a className="text-link" href="#explorar">
-            Ver todos os conteúdos <ArrowUpRight size={17} />
-          </a>
-        </div>
-
-        <Reveal className="article-grid">
-          {articles.map((article, i) => (
-            <Link
-              to={`/artigo/${article.slug}`}
-              className={`article-card article-card--${article.accent} ${
-                i === 0 ? "article-card--featured" : ""
-              }`}
-              key={article.slug}
-            >
-              <div className="article-image">
-                <img
-                  src={article.image}
-                  alt={article.title}
-                  loading="lazy"
-                  width="720"
-                  height="480"
-                />
-              </div>
-
-              <div className="article-info">
-                <p className="article-category">{article.category}</p>
-                <h3>{article.title}</h3>
-                <p>{article.description}</p>
-                <span className="article-meta">
-                  <Clock3 size={14} />
-                  {article.time} de leitura
-                  <ArrowUpRight size={15} />
-                </span>
-              </div>
-            </Link>
-          ))}
-        </Reveal>
-      </div>
-    </section>
-  );
+  const [order, setOrder] = useState<Article[]>(articles);
+  const [mix, setMix] = useState(0);
+  useEffect(() => {
+    if (!articles.length) return;
+    const key = "mfe-reading-mix-" + new Date().toISOString().slice(0,10);
+    let seed = window.localStorage.getItem(key);
+    if (!seed) { seed = String(Math.random()); window.localStorage.setItem(key, seed); }
+    const offset = Math.floor(Number(seed) * articles.length);
+    setOrder([...articles.slice(offset), ...articles.slice(0, offset)]);
+  }, [articles]);
+  const refresh = () => { setOrder(current => current.length > 1 ? [...current.slice(2), ...current.slice(0,2)] : current); setMix(value=>value+1); };
+  return <section id="artigos" className="section articles-section"><div className="container"><div className="section-heading section-heading--row"><div><p className="eyebrow">Uma seleção que muda</p><h2>Vale a pena<br/><em>entender.</em></h2><p className="heading-note">Os temas em destaque variam ao longo do tempo para descobrires sempre algo diferente.</p></div><button className="text-link mix-refresh" type="button" onClick={refresh}><RefreshCw size={16}/> Outra seleção</button></div><Reveal className="article-grid">{order.map((article,i)=><Link to={`/artigo/${article.slug}`} className={`article-card article-card--${article.accent} ${i===0?"article-card--featured":""}`} key={article.slug}><div className="article-image"><img src={article.image} alt={`Imagem ilustrativa: ${article.title}`} loading="lazy" width="720" height="480"/><span className="article-image-caption">{article.category}</span></div><div className="article-info"><p className="article-category">{article.category}</p><h3>{article.title}</h3><p>{article.description}</p><span className="article-meta"><Clock3 size={14}/>{article.time} de leitura<ArrowUpRight size={15}/></span></div></Link>)}</Reveal><span className="mix-count" aria-live="polite">Seleção {mix+1}</span></div></section>;
 }
-
 
 function PodcastSection() { return <section id="podcast" className="podcast-section"><div className="container podcast-grid"><div className="podcast-cover"><div className="cover-symbol"><BrandMark compact dark /></div><span>ME FAÇA<br /><strong>ENTENDER</strong></span><div className="cover-mark">?</div></div><div className="podcast-copy"><p className="eyebrow eyebrow--yellow">Em preparação</p><h2>Boas perguntas<br /><em>merecem boas respostas.</em></h2><p>Conversas, explicações e ideias para compreender melhor os assuntos que despertam a nossa curiosidade.</p><div className="coming-soon"><span className="pulse-dot" /> Episódios a caminho <span>—</span> fica atento</div><div className="player-placeholder"><button aria-label="Reprodução indisponível" disabled><Play size={17} fill="currentColor" /></button><span>O reprodutor estará disponível quando existirem episódios.</span></div></div></div></section>; }
 
 
 function MediaSection() {
-  const [liked, setLiked] = useState<string[]>([]);
-  const gallery = [{src:"/images/hero-understanding.png",title:"O prazer de compreender"},{src:"/images/about-editorial.png",title:"Pensar com contexto"},{src:"/images/editorial-collection.png",title:"Conhecimento em imagens"},{src:"/images/hero-banner.png",title:"Perguntas que abrem caminhos"}];
-  const toggleLike = (src:string) => setLiked(current => current.includes(src) ? current.filter(item => item !== src) : [...current,src]);
-  return <section className="media-section"><div className="container"><div className="section-heading"><div><p className="eyebrow">Mais formas de descobrir</p><h2>Ver, ouvir,<br/><em>sentir ideias.</em></h2></div><p className="heading-note">Nem tudo precisa de ser lido. Explora conteúdos visuais, vídeos e animações.</p></div>
-  <div id="videos" className="video-feature"><div className="video-feature-copy"><span className="media-kicker">CANAL DE VÍDEOS</span><h3>Ideias explicadas em movimento.</h3><p>Vídeos, animações e pequenas histórias visuais para aprender sem tornar tudo pesado.</p><a className="button" href="https://www.youtube.com/results?search_query=ciencia+tecnologia+curiosidades+explicadas" target="_blank" rel="noreferrer">Explorar vídeos <Play size={16}/></a></div><a className="video-visual" href="https://www.youtube.com/results?search_query=ciencia+tecnologia+curiosidades+explicadas" target="_blank" rel="noreferrer"><span className="video-play"><Play fill="currentColor" size={26}/></span><span className="video-label">CURIOSIDADE EM MOVIMENTO</span></a></div>
-  <div id="galeria" className="gallery-heading"><div><p className="eyebrow">Galeria visual</p><h3>Um feed de imagens para explorar.</h3></div><span>{gallery.length} imagens</span></div>
-  <div className="visual-gallery">{gallery.map(item => <article className="visual-card" key={item.src}><a href={item.src} target="_blank" rel="noreferrer"><img src={item.src} alt={item.title} loading="lazy"/></a><div className="visual-card-info"><b>{item.title}</b><button type="button" className={liked.includes(item.src) ? "visual-like is-liked" : "visual-like"} onClick={() => toggleLike(item.src)} aria-pressed={liked.includes(item.src)}>♥ <small>{liked.includes(item.src) ? "Gostei" : "Reagir"}</small></button></div></article>)}</div>
-  <p className="gallery-note">As reações são demonstrativas nesta versão; para ficarem guardadas por conta e sincronizadas, precisam da camada de utilizadores.</p></div></section>;
+  const [liked,setLiked]=useState<string[]>([]);
+  const [counts,setCounts]=useState<Record<string,number>>({});
+  const [selected,setSelected]=useState<{src:string;title:string;description:string}|null>(null);
+  const gallery=[
+    {src:"/images/hero-understanding.png",title:"O prazer de compreender",description:"Ideias complexas ficam mais próximas quando são explicadas com clareza."},
+    {src:"/images/about-editorial.png",title:"Pensar com contexto",description:"Uma imagem para lembrar que informação sem contexto pode confundir."},
+    {src:"/images/editorial-collection.png",title:"Conhecimento em imagens",description:"Aprender também é observar, comparar e fazer novas perguntas."},
+    {src:"/images/hero-banner.png",title:"Perguntas que abrem caminhos",description:"A curiosidade é o primeiro passo para descobrir algo novo."}
+  ];
+  const toggleLike=(src:string)=>{const active=liked.includes(src);setLiked(current=>active?current.filter(x=>x!==src):[...current,src]);setCounts(current=>({...current,[src]:Math.max(0,(current[src]??0)+(active?-1:1))}));};
+  return <section className="media-section"><div className="container"><div className="section-heading"><div><p className="eyebrow">Mais formas de descobrir</p><h2>Ver, ouvir,<br/><em>sentir ideias.</em></h2></div><p className="heading-note">Imagens com contexto, vídeos e pequenas histórias visuais para aprender sem tornar tudo pesado.</p></div>
+    <div id="videos" className="video-feature"><div className="video-feature-copy"><span className="media-kicker">VÍDEOS DO ME FAÇA ENTENDER</span><h3>Ideias explicadas em movimento.</h3><p>Quando enviares o endereço do teu canal, esta área passa a destacar os teus próprios vídeos.</p><a className="button" href={YOUTUBE_CHANNEL_URL || "#contacto"} target={YOUTUBE_CHANNEL_URL?"_blank":undefined} rel={YOUTUBE_CHANNEL_URL?"noreferrer":undefined}> {YOUTUBE_CHANNEL_URL?"Visitar o canal oficial":"Adicionar canal oficial"} <Play size={16}/></a></div><a className="video-visual" href={YOUTUBE_CHANNEL_URL || "#contacto"} aria-label="Abrir canal oficial do YouTube"><span className="video-play"><Play fill="currentColor" size={26}/></span><span className="video-label">VÍDEOS · EXPLICAÇÕES · CURIOSIDADES</span></a></div>
+    <div id="galeria" className="gallery-heading"><div><p className="eyebrow">Galeria visual</p><h3>Uma ideia em cada imagem.</h3></div><span>{gallery.length} imagens</span></div>
+    <div className="visual-gallery">{gallery.map(item=><article className="visual-card" key={item.src}><button className="visual-image-button" type="button" onClick={()=>setSelected(item)} aria-label={`Ampliar: ${item.title}`}><img src={item.src} alt={item.title} loading="lazy"/></button><div className="visual-card-info"><div><b>{item.title}</b><p>{item.description}</p></div><button type="button" className={liked.includes(item.src)?"visual-like is-liked":"visual-like"} onClick={()=>toggleLike(item.src)} aria-pressed={liked.includes(item.src)}><span aria-hidden="true">♥</span><small>{liked.includes(item.src)?"Gostei":"Gosto"} · {counts[item.src]??0}</small></button></div></article>)}</div>
+    <p className="gallery-note">As imagens originais foram mantidas. Os gostos desta versão são locais ao navegador; mais tarde serão associados às contas do Dorvan.</p>
+  </div>{selected&&<div className="visual-lightbox" role="dialog" aria-modal="true" aria-label={selected.title} onClick={()=>setSelected(null)}><div className="visual-lightbox-panel" onClick={event=>event.stopPropagation()}><button className="visual-lightbox-close" type="button" onClick={()=>setSelected(null)} aria-label="Fechar imagem">×</button><img src={selected.src} alt={selected.title}/><h3>{selected.title}</h3><p>{selected.description}</p></div></div>}</section>;
 }
 function CommunitySection() {
   return (
