@@ -251,10 +251,10 @@ function CommunitySection() {
         </div>
         <div className="culture-copy">
           <img
-            src="/images/editorial-collection.png"
+            src="/images/me-facam-entender-assinatura.jpeg"
             alt="Identidade visual e conteúdos do Me Faça Entender"
             loading="lazy"
-            style={{ width: "100%", height: "auto", borderRadius: "1rem", display: "block" }}
+            style={{ width: "100%", maxWidth: "460px", height: "auto", objectFit: "contain", borderRadius: "1rem", display: "block", margin: "0 auto" }}
           />
         </div>
       </div>
