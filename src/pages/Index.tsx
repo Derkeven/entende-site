@@ -23,7 +23,7 @@ const FACEBOOK_PAGE = "https://www.facebook.com/share/1JRKkxGoLm/?mibextid=wwXIf
 const FACEBOOK_CREATOR = "https://www.facebook.com/DerkevenFeliz";
 const YOUTUBE_CHANNEL_URL = "https://www.youtube.com/@Mefa%C3%A7amentender";
 // O endereço antigo continua aceite para não quebrar a configuração já publicada.
-const DORVAN_URL = import.meta.env.VITE_DORVAN_URL || import.meta.env.VITE_VERDES_URL || "https://dorvan-me-facam.vercel.app";
+const FALA_URL = import.meta.env.VITE_FALA_URL || import.meta.env.VITE_FALA_URL || import.meta.env.VITE_VERDES_URL || "https://dorvan-me-facam.vercel.app";
 
 function Reveal({ children, className = "" }: { children: ReactNode; className?: string }) {
   const ref = useRef<HTMLDivElement>(null);
@@ -58,7 +58,7 @@ function Header() {
           {links.map(([number, label, href]) => <a key={href} href={href} onClick={() => setOpen(false)}><small>{number}</small>{label}</a>)}
           <a className="nav-search" href="#pesquisa" aria-label="Pesquisar conteúdos"><Search size={17} /></a>
           <button className="theme-toggle" type="button" onClick={toggleTheme} aria-pressed={darkMode} aria-label={darkMode ? "Desativar modo escuro" : "Ativar modo escuro"} title={darkMode ? "Desativar modo escuro" : "Ativar modo escuro"}>{darkMode ? <Sun size={16} /> : <Moon size={16} />}</button>
-          <a className="button button--small" href={DORVAN_URL || "#comunidade"} onClick={() => setOpen(false)}>Entrar no Fala! <ArrowUpRight size={16} /></a>
+          <a className="button button--small" href={FALA_URL || "#comunidade"} onClick={() => setOpen(false)}>Entrar no Fala! <ArrowUpRight size={16} /></a>
         </nav>
         <button className="menu-button" aria-label={open ? "Fechar menu" : "Abrir menu"} aria-expanded={open} onClick={() => setOpen(!open)}>{open ? <X /> : <Menu />}</button>
       </div>
@@ -277,7 +277,7 @@ function CurrentTopicsSection() {
           <h3>{daily.question}</h3>
           <div className="daily-question-options"><span>{daily.left}</span><span>{daily.right}</span></div>
           <p>Não há resposta automática. O importante é apresentar razões, ouvir outras perspetivas e rever a própria opinião.</p>
-          <a className="button" href={DORVAN_URL ? `${DORVAN_URL.replace(/\/$/, "")}/debates` : "#comunidade"}>Levar para a conversa <ArrowUpRight size={16}/></a>
+          <a className="button" href={FALA_URL ? `${FALA_URL.replace(/\/$/, "")}/debates` : "#comunidade"}>Levar para a conversa <ArrowUpRight size={16}/></a>
         </aside>
       </div>
       {readerOpen && headlines[activeHeadline] && <div className="fixed inset-0 z-[100] grid place-items-center bg-black/75 p-4" role="dialog" aria-modal="true" aria-label="Leitura de atualidade" onClick={()=>setReaderOpen(false)}><article className="relative max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-3xl border border-border bg-background p-5 shadow-2xl sm:p-8" onClick={event=>event.stopPropagation()}><button type="button" onClick={()=>setReaderOpen(false)} className="absolute right-4 top-4 grid h-9 w-9 place-items-center rounded-full border border-border bg-card text-xl" aria-label="Fechar leitura">×</button><p className="eyebrow">{headlines[activeHeadline].category} · {headlines[activeHeadline].source}</p><h2 className="mt-3 pr-8 text-2xl font-semibold leading-tight sm:text-3xl">{headlines[activeHeadline].title}</h2><p className="mt-3 text-xs text-muted-foreground">{headlines[activeHeadline].date ? new Date(headlines[activeHeadline].date).toLocaleDateString("pt-PT") : "Atualidade"}</p>{headlines[activeHeadline].image && <img className="mt-5 max-h-72 w-full rounded-2xl object-cover" src={headlines[activeHeadline].image} alt="" /> }<div className="mt-5 space-y-4 text-sm leading-7 text-foreground"><p>{headlines[activeHeadline].summary || "A fonte não disponibilizou um resumo textual neste feed."}</p><p className="rounded-2xl bg-muted/60 p-4 text-xs leading-relaxed text-muted-foreground">Esta é a informação disponibilizada pela publicação no seu feed. Para consultar o artigo integral, as atualizações e todo o contexto original, abre a fonte identificada abaixo. O Me Faça Entender não atribui textos de terceiros à sua equipa editorial.</p></div><a className="button mt-6 inline-flex items-center gap-2" href={headlines[activeHeadline].link} target="_blank" rel="noreferrer">Abrir artigo na fonte original <ArrowUpRight size={16}/></a></article></div>}\n      <div className="discussion-topics"><div className="discussion-topics-heading"><div><p className="eyebrow">Assuntos para explorar</p><h3>Nem tudo é notícia. Tudo pode gerar uma boa pergunta.</h3></div><a href="/modo-quiz" className="text-link">Testar conhecimentos <ArrowUpRight size={15}/></a></div>
@@ -366,7 +366,7 @@ function DebatePreview() {
   ];
   const [active,setActive]=useState(0);
   const topic=topics[active];
-  return <section className="debate-preview"><div className="container debate-layout"><div><p className="eyebrow">Uma pergunta para conversar</p><h2>Não fiques só<br/><em>com a tua opinião.</em></h2><p>Pequenos debates para despertar curiosidade. No Fala!, a conversa continua com outras pessoas.</p><a className="button" href={DORVAN_URL ? `${DORVAN_URL.replace(/\/$/, "")}/debates` : "#contacto"}>Continuar no Fala! <ArrowUpRight size={17}/></a></div><div className="debate-card"><div className="debate-card-top"><span>DEBATE RÁPIDO</span><span>{topic.tag}</span></div><h3>{topic.question}</h3><div className="debate-choices"><button type="button" onClick={()=>setActive((active+1)%topics.length)}><span>01</span>{topic.left}<ArrowUpRight size={15}/></button><button type="button" onClick={()=>setActive((active+1)%topics.length)}><span>02</span>{topic.right}<ArrowUpRight size={15}/></button></div><p>Escolhe um lado para descobrir outra questão. A votação e o debate completo acontecem na comunidade.</p><div className="debate-pagination">{topics.map((item,i)=><button key={item.question} aria-label={`Debate ${i+1}`} aria-current={i===active?"step":undefined} onClick={()=>setActive(i)}/>)}</div></div></div></section>;
+  return <section className="debate-preview"><div className="container debate-layout"><div><p className="eyebrow">Uma pergunta para conversar</p><h2>Não fiques só<br/><em>com a tua opinião.</em></h2><p>Pequenos debates para despertar curiosidade. No Fala!, a conversa continua com outras pessoas.</p><a className="button" href={FALA_URL ? `${FALA_URL.replace(/\/$/, "")}/debates` : "#contacto"}>Continuar no Fala! <ArrowUpRight size={17}/></a></div><div className="debate-card"><div className="debate-card-top"><span>DEBATE RÁPIDO</span><span>{topic.tag}</span></div><h3>{topic.question}</h3><div className="debate-choices"><button type="button" onClick={()=>setActive((active+1)%topics.length)}><span>01</span>{topic.left}<ArrowUpRight size={15}/></button><button type="button" onClick={()=>setActive((active+1)%topics.length)}><span>02</span>{topic.right}<ArrowUpRight size={15}/></button></div><p>Escolhe um lado para descobrir outra questão. A votação e o debate completo acontecem na comunidade.</p><div className="debate-pagination">{topics.map((item,i)=><button key={item.question} aria-label={`Debate ${i+1}`} aria-current={i===active?"step":undefined} onClick={()=>setActive(i)}/>)}</div></div></div></section>;
 }
 
 function CommunitySection() {
@@ -378,13 +378,13 @@ function CommunitySection() {
           <h2>O conhecimento<br /><em>continua na conversa.</em></h2>
           <p className="culture-copy">O Me Faça Entender explica. O Fala! abre espaço para perguntas, opiniões, conversas e ideias partilhadas por uma comunidade.</p>
           <a
-            href={DORVAN_URL || "#contacto"}
+            href={FALA_URL || "#contacto"}
             className="button"
             aria-label="Entrar na comunidade Fala!"
           >
             Entrar no Fala! <ArrowUpRight size={17} />
           </a>
-          {!DORVAN_URL && <small className="form-note">A ligação será ativada assim que o endereço público da plataforma for configurado.</small>}
+          {!FALA_URL && <small className="form-note">A ligação será ativada assim que o endereço público da plataforma for configurado.</small>}
         </div>
         <div className="culture-copy">
           <img
@@ -450,7 +450,7 @@ Assunto: ${data.get("subject")}
 
 ${data.get("message")}`; window.open(`${WA}?text=${encodeURIComponent(text)}`, "_blank", "noopener,noreferrer"); setSent(true); }; return <section id="contacto" className="section contact-section"><div className="container contact-grid"><div><p className="eyebrow">Vamos conversar</p><h2>Uma pergunta<br />de cada vez.</h2><p>Queres falar connosco? Encontra-nos no WhatsApp.</p><a className="whatsapp-link" href={WA} target="_blank" rel="noreferrer">+55 (12) 99764-5146 <ArrowUpRight size={16} /></a></div><form className="contact-form" onSubmit={submit}><label>Nome<input name="name" required placeholder="O teu nome" /></label><label>Contacto <span>(opcional)</span><input name="contact" placeholder="Email ou telefone" /></label><label>Assunto<input name="subject" required placeholder="Sobre o que queres falar?" /></label><label>Mensagem<textarea name="message" required rows={4} placeholder="Escreve a tua mensagem..." /></label><button className="button" type="submit">Enviar mensagem <ArrowUpRight size={17} /></button>{sent && <p className="form-note" role="status">A mensagem foi preparada no WhatsApp. Conclui o envio na aplicação.</p>}</form></div></section>; }
 
-function Footer() { return <footer className="footer"><div className="container"><div className="footer-top"><BrandMark dark /><p>Uma plataforma para transformar<br />informação em compreensão.</p><div className="footer-links"><div><b>Explorar</b><a href="#artigos">Artigos</a><a href="#explorar">Categorias</a><a href="#comunidade">Fala!</a></div><div><b>Os nossos espaços</b><a href={DORVAN_URL || "#comunidade"}>Fala! · Comunidade</a>{YOUTUBE_CHANNEL_URL ? <a href={YOUTUBE_CHANNEL_URL} target="_blank" rel="noreferrer">Canal oficial no YouTube</a> : <span className="footer-channel-pending">YouTube · link por configurar</span>}<a href={FACEBOOK_PAGE} target="_blank" rel="noreferrer">Página no Facebook</a><a href={FACEBOOK_CREATOR} target="_blank" rel="noreferrer">Perfil de Derkeven</a><a href={WA} target="_blank" rel="noreferrer">WhatsApp</a></div></div></div><div className="footer-bottom"><span>© {new Date().getFullYear()} Me Faça Entender</span><span>Menos confusão. <strong>Mais compreensão.</strong></span><span>Privacidade · Direitos de autor</span></div></div></footer>; }
+function Footer() { return <footer className="footer"><div className="container"><div className="footer-top"><BrandMark dark /><p>Uma plataforma para transformar<br />informação em compreensão.</p><div className="footer-links"><div><b>Explorar</b><a href="#artigos">Artigos</a><a href="#explorar">Categorias</a><a href="#comunidade">Fala!</a></div><div><b>Os nossos espaços</b><a href={FALA_URL || "#comunidade"}>Fala! · Comunidade</a>{YOUTUBE_CHANNEL_URL ? <a href={YOUTUBE_CHANNEL_URL} target="_blank" rel="noreferrer">Canal oficial no YouTube</a> : <span className="footer-channel-pending">YouTube · link por configurar</span>}<a href={FACEBOOK_PAGE} target="_blank" rel="noreferrer">Página no Facebook</a><a href={FACEBOOK_CREATOR} target="_blank" rel="noreferrer">Perfil de Derkeven</a><a href={WA} target="_blank" rel="noreferrer">WhatsApp</a></div></div></div><div className="footer-bottom"><span>© {new Date().getFullYear()} Me Faça Entender</span><span>Menos confusão. <strong>Mais compreensão.</strong></span><span>Privacidade · Direitos de autor</span></div></div></footer>; }
 
 
 function BackToTop() {
