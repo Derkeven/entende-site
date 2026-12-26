@@ -20,7 +20,7 @@ const FACEBOOK_PAGE = "https://www.facebook.com/share/1JRKkxGoLm/?mibextid=wwXIf
 const FACEBOOK_CREATOR = "https://www.facebook.com/DerkevenFeliz";
 const YOUTUBE_CHANNEL_URL = "https://www.youtube.com/@Mefa%C3%A7amentender";
 // O endereço antigo continua aceite para não quebrar a configuração já publicada.
-const DORVAN_URL = import.meta.env.VITE_DORVAN_URL || import.meta.env.VITE_DORVAN_URL || "";
+const DORVAN_URL = import.meta.env.VITE_DORVAN_URL || import.meta.env.VITE_VERDES_URL || "";
 
 function Reveal({ children, className = "" }: { children: ReactNode; className?: string }) {
   const ref = useRef<HTMLDivElement>(null);
