@@ -18,6 +18,8 @@ function currentPeriod(): TimePeriod { const hour = new Date().getHours(); if (h
 const WA = "https://wa.me/5512997645146";
 const FACEBOOK_PAGE = "https://www.facebook.com/profile.php?id=100064152035520";
 const FACEBOOK_CREATOR = "https://www.facebook.com/DerkevenFeliz";
+// Definir VITE_VERDES_URL no alojamento para ligar o site à plataforma publicada.
+const VERDES_URL = import.meta.env.VITE_VERDES_URL || "";
 
 function Reveal({ children, className = "" }: { children: ReactNode; className?: string }) {
   const ref = useRef<HTMLDivElement>(null);
@@ -43,7 +45,7 @@ function Header() {
   const [open, setOpen] = useState(false);
   const { theme, toggleTheme } = useTheme();
   const darkMode = theme === "dark";
-  const links = [["01", "Explorar", "#explorar"], ["02", "Modo Quiz", "/modo-quiz"], ["03", "Podcast", "#podcast"], ["04", "Sobre", "#sobre"], ["05", "Contacto", "#contacto"]];
+  const links = [["01", "Explorar", "#explorar"], ["02", "Modo Quiz", "/modo-quiz"], ["03", "Podcast", "#podcast"], ["04", "Sobre", "#sobre"], ["05", "Contacto", "#contacto"], ["06", "Verdes", "#comunidade"]];
   return <header className="site-header">
     <div className="container header-frame">
       <div className="header-meta"><span>ME FAÇAM ENTENDER</span><span>CONHECIMENTO PARA A VIDA REAL</span><span className="header-availability">ABERTO A NOVAS PERGUNTAS <i>✦</i></span></div>
@@ -227,6 +229,39 @@ function FeaturedArticles({ articles }: { articles: Article[] }) {
 
 function PodcastSection() { return <section id="podcast" className="podcast-section"><div className="container podcast-grid"><div className="podcast-cover"><div className="cover-symbol"><BrandMark compact dark /></div><span>ME FAÇAM<br /><strong>ENTENDER</strong></span><div className="cover-mark">?</div></div><div className="podcast-copy"><p className="eyebrow eyebrow--yellow">Em preparação</p><h2>Boas perguntas<br /><em>merecem boas respostas.</em></h2><p>Conversas, explicações e ideias para compreender melhor os assuntos que despertam a nossa curiosidade.</p><div className="coming-soon"><span className="pulse-dot" /> Episódios a caminho <span>—</span> fica atento</div><div className="player-placeholder"><button aria-label="Reprodução indisponível" disabled><Play size={17} fill="currentColor" /></button><span>O reprodutor estará disponível quando existirem episódios.</span></div></div></div></section>; }
 
+
+function CommunitySection() {
+  return (
+    <section id="comunidade" className="culture-section">
+      <div className="container culture-inner">
+        <div>
+          <p className="eyebrow">Ideias em movimento</p>
+          <h2>O conhecimento<br /><em>continua na conversa.</em></h2>
+          <p className="culture-copy">O Me Faça Entender explica. O Verdes abre espaço para perguntas, opiniões, conversas e ideias partilhadas por uma comunidade.</p>
+          <a
+            href={VERDES_URL || "#contacto"}
+            className="button"
+            target={VERDES_URL ? "_blank" : undefined}
+            rel={VERDES_URL ? "noreferrer" : undefined}
+            aria-label="Entrar na comunidade Verdes"
+          >
+            Entrar no Verdes <ArrowUpRight size={17} />
+          </a>
+          {!VERDES_URL && <small className="form-note">A ligação será ativada assim que o endereço público da plataforma for configurado.</small>}
+        </div>
+        <div className="culture-copy">
+          <img
+            src="/images/editorial-collection.png"
+            alt="Identidade visual e conteúdos do Me Faça Entender"
+            loading="lazy"
+            style={{ width: "100%", height: "auto", borderRadius: "1rem", display: "block" }}
+          />
+        </div>
+      </div>
+    </section>
+  );
+}
+
 function CultureSection() { return <section className="culture-section"><div className="container culture-inner"><div><p className="eyebrow">Contexto para o scroll</p><h2>A internet também<br /><em>precisa de explicação.</em></h2></div><div className="culture-copy"><p>Memes, tendências e expressões populares não aparecem do nada. Aqui, seguimos as pistas para perceber como a cultura digital reflete a forma como pensamos e vivemos.</p><a href="#artigos" className="button button--outline">Explorar cultura digital <ArrowUpRight size={17} /></a></div></div></section>; }
 
 function HowSection() {
@@ -263,6 +298,7 @@ export default function Index() {
         <SearchSection articles={articles} />
         <PodcastSection />
         <CultureSection />
+        <CommunitySection />
         <HowSection />
         <AboutSection />
         <QuestionForm />
