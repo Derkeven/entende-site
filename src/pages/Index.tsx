@@ -317,7 +317,7 @@ function QuestionForm({ articles }: { articles: Article[] }) {
   const [showDetails, setShowDetails] = useState(false);
   const submit = (e: FormEvent) => {
     e.preventDefault();
-    const words = question.toLocaleLowerCase("pt").split(/[^\\p{L}\\p{N}]+/u).filter(word => word.length > 2);
+    const words = question.toLocaleLowerCase("pt").split(/[^\p{L}\p{N}]+/u).filter(word => word.length > 2);
     const ranked = articles.map(article => {
       const haystack = [article.title, article.description, article.category, ...article.tags, article.intro, ...article.sections.flatMap(section => [section.title, ...section.paragraphs])].join(" ").toLocaleLowerCase("pt");
       const score = words.reduce((total, word) => total + (haystack.includes(word) ? (article.title.toLocaleLowerCase("pt").includes(word) ? 4 : 1) : 0), 0);
