@@ -437,3 +437,9 @@ html{scroll-behavior:smooth;scroll-padding-top:92px}
  html{scroll-behavior:auto}
  *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}
 }
+
+
+.visual-reaction-more{display:inline-grid;place-items:center;width:28px;height:28px;margin-left:5px;border:1px solid var(--line);border-radius:50%;background:var(--paper);color:var(--muted);font-size:16px;line-height:1;transition:transform .2s ease,color .2s ease,border-color .2s ease}
+.visual-reaction-more:hover{transform:translateY(2px);color:#d65a5f;border-color:#d65a5f}
+.reaction-wrap{display:flex;align-items:center;flex-shrink:0}
+.dark-mode .visual-reaction-more{background:#202b3b;border-color:#3a4658;color:#dbe2ec}
