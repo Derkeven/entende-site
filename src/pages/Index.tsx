@@ -20,7 +20,7 @@ const FACEBOOK_PAGE = "https://www.facebook.com/share/1JRKkxGoLm/?mibextid=wwXIf
 const FACEBOOK_CREATOR = "https://www.facebook.com/DerkevenFeliz";
 const YOUTUBE_CHANNEL_URL = "https://www.youtube.com/@Mefa%C3%A7amentender";
 // O endereço antigo continua aceite para não quebrar a configuração já publicada.
-const DORVAN_URL = import.meta.env.VITE_DORVAN_URL || import.meta.env.VITE_VERDES_URL || "";
+const DORVAN_URL = import.meta.env.VITE_DORVAN_URL || import.meta.env.VITE_VERDES_URL || "https://dorvan-me-facam.vercel.app";
 
 function Reveal({ children, className = "" }: { children: ReactNode; className?: string }) {
   const ref = useRef<HTMLDivElement>(null);
@@ -55,7 +55,7 @@ function Header() {
           {links.map(([number, label, href]) => <a key={href} href={href} onClick={() => setOpen(false)}><small>{number}</small>{label}</a>)}
           <a className="nav-search" href="#pesquisa" aria-label="Pesquisar conteúdos"><Search size={17} /></a>
           <button className="theme-toggle" type="button" onClick={toggleTheme} aria-pressed={darkMode} aria-label={darkMode ? "Desativar modo escuro" : "Ativar modo escuro"} title={darkMode ? "Desativar modo escuro" : "Ativar modo escuro"}>{darkMode ? <Sun size={16} /> : <Moon size={16} />}</button>
-          <a className="button button--small" href={DORVAN_URL || "#comunidade"} target={DORVAN_URL ? "_blank" : undefined} rel={DORVAN_URL ? "noreferrer" : undefined} onClick={() => setOpen(false)}>Entrar no Dorvan <ArrowUpRight size={16} /></a>
+          <a className="button button--small" href={DORVAN_URL || "#comunidade"} onClick={() => setOpen(false)}>Entrar no Dorvan <ArrowUpRight size={16} /></a>
         </nav>
         <button className="menu-button" aria-label={open ? "Fechar menu" : "Abrir menu"} aria-expanded={open} onClick={() => setOpen(!open)}>{open ? <X /> : <Menu />}</button>
       </div>
@@ -285,6 +285,31 @@ function CurrentTopicsSection() {
 function CategorySection() { return <section id="explorar" className="section categories-section"><div className="container"><div className="section-heading"><div><p className="eyebrow">Escolhe o teu caminho</p><h2>O que queres<br /><em>entender</em> hoje?</h2></div><p className="heading-note">Não há perguntas demasiado básicas.<br />Só respostas que ainda não encontrámos.</p></div><Reveal className="category-list">{categories.slice(0, 6).map(([number, title, desc]) => <a href="#artigos" className={`category-row category-row--${Number(number) % 2 ? "light" : "yellow"}`} key={number}><span className="category-number">{number}</span><span className="category-title">{title}</span><span className="category-desc">{desc}</span><ChevronRight className="category-arrow" size={22} /></a>)}</Reveal></div></section>; }
 
 
+
+function InterestGuide() {
+  const options = categories.map(([, title]) => title);
+  const [selected, setSelected] = useState<string[]>(() => {
+    try { return JSON.parse(window.localStorage.getItem("mfe-interests") || "[]"); }
+    catch { return []; }
+  });
+  const toggle = (value: string) => {
+    setSelected(current => {
+      const next = current.includes(value) ? current.filter(item => item !== value) : [...current, value];
+      window.localStorage.setItem("mfe-interests", JSON.stringify(next));
+      window.dispatchEvent(new Event("mfe-interests-change"));
+      return next;
+    });
+  };
+  return <section className="interest-guide"><div className="container interest-guide-inner">
+    <div><p className="eyebrow">A tua descoberta, ao teu ritmo</p><h2>O que desperta<br/><em>a tua curiosidade?</em></h2>
+      <p className="heading-note">Escolhe alguns temas. Vamos dar-lhes mais espaço nas sugestões — sem fechar a porta a assuntos novos.</p></div>
+    <div className="interest-options" aria-label="Escolher temas de interesse">
+      {options.map(option => <button key={option} type="button" aria-pressed={selected.includes(option)} className={selected.includes(option) ? "interest-chip is-selected" : "interest-chip"} onClick={() => toggle(option)}>{selected.includes(option) ? "✓ " : "+ "}{option}</button>)}
+      <p className="interest-feedback" aria-live="polite">{selected.length ? `${selected.length} temas escolhidos · podes mudar quando quiseres.` : "Ainda sem preferências? Vamos misturar áreas diferentes para descobrires novos interesses."}</p>
+    </div>
+  </div></section>;
+}
+
 function FeaturedArticles({ articles }: { articles: Article[] }) {
   const [order, setOrder] = useState<Article[]>(articles);
   const [mix, setMix] = useState(0);
@@ -336,7 +361,7 @@ function DebatePreview() {
   ];
   const [active,setActive]=useState(0);
   const topic=topics[active];
-  return <section className="debate-preview"><div className="container debate-layout"><div><p className="eyebrow">Uma pergunta para conversar</p><h2>Não fiques só<br/><em>com a tua opinião.</em></h2><p>Pequenos debates para despertar curiosidade. No Dorvan, a conversa continua com outras pessoas.</p><a className="button" href={DORVAN_URL||"#contacto"} target={DORVAN_URL?"_blank":undefined} rel={DORVAN_URL?"noreferrer":undefined}>Continuar no Dorvan <ArrowUpRight size={17}/></a></div><div className="debate-card"><div className="debate-card-top"><span>DEBATE RÁPIDO</span><span>{topic.tag}</span></div><h3>{topic.question}</h3><div className="debate-choices"><button type="button" onClick={()=>setActive((active+1)%topics.length)}><span>01</span>{topic.left}<ArrowUpRight size={15}/></button><button type="button" onClick={()=>setActive((active+1)%topics.length)}><span>02</span>{topic.right}<ArrowUpRight size={15}/></button></div><p>Escolhe um lado para descobrir outra questão. A votação e o debate completo acontecem na comunidade.</p><div className="debate-pagination">{topics.map((item,i)=><button key={item.question} aria-label={`Debate ${i+1}`} aria-current={i===active?"step":undefined} onClick={()=>setActive(i)}/>)}</div></div></div></section>;
+  return <section className="debate-preview"><div className="container debate-layout"><div><p className="eyebrow">Uma pergunta para conversar</p><h2>Não fiques só<br/><em>com a tua opinião.</em></h2><p>Pequenos debates para despertar curiosidade. No Dorvan, a conversa continua com outras pessoas.</p><a className="button" href={DORVAN_URL||"#contacto"}>Continuar no Dorvan <ArrowUpRight size={17}/></a></div><div className="debate-card"><div className="debate-card-top"><span>DEBATE RÁPIDO</span><span>{topic.tag}</span></div><h3>{topic.question}</h3><div className="debate-choices"><button type="button" onClick={()=>setActive((active+1)%topics.length)}><span>01</span>{topic.left}<ArrowUpRight size={15}/></button><button type="button" onClick={()=>setActive((active+1)%topics.length)}><span>02</span>{topic.right}<ArrowUpRight size={15}/></button></div><p>Escolhe um lado para descobrir outra questão. A votação e o debate completo acontecem na comunidade.</p><div className="debate-pagination">{topics.map((item,i)=><button key={item.question} aria-label={`Debate ${i+1}`} aria-current={i===active?"step":undefined} onClick={()=>setActive(i)}/>)}</div></div></div></section>;
 }
 
 function CommunitySection() {
@@ -350,8 +375,6 @@ function CommunitySection() {
           <a
             href={DORVAN_URL || "#contacto"}
             className="button"
-            target={DORVAN_URL ? "_blank" : undefined}
-            rel={DORVAN_URL ? "noreferrer" : undefined}
             aria-label="Entrar na comunidade Dorvan"
           >
             Entrar no Dorvan <ArrowUpRight size={17} />
