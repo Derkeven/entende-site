@@ -215,11 +215,21 @@ const discussionPrompts = [
 
 function CurrentTopicsSection() {
   const [readerOpen, setReaderOpen] = useState(false);
+  const [readerTab, setReaderTab] = useState<"explain" | "source">("explain");
   const [headlines, setHeadlines] = useState<LiveHeadline[]>([]);
   const [loading, setLoading] = useState(true);
   const [feedError, setFeedError] = useState(false);
   const [activeHeadline, setActiveHeadline] = useState(0);
+  const [savedArticles, setSavedArticles] = useState<string[]>(() => {
+    try { return JSON.parse(localStorage.getItem("mfe-news-archive") || "[]"); } catch { return []; }
+  });
   const daily = discussionPrompts[new Date().getDate() % discussionPrompts.length];
+  const selected = headlines[activeHeadline];
+  const saveArticle = (item: LiveHeadline) => {
+    const next = savedArticles.includes(item.link) ? savedArticles.filter(link => link !== item.link) : [item.link, ...savedArticles].slice(0, 30);
+    setSavedArticles(next);
+    try { localStorage.setItem("mfe-news-archive", JSON.stringify(next)); } catch { /* O arquivo continua utilizável nesta sessão. */ }
+  };
 
   useEffect(() => {
     let active = true;
@@ -265,9 +275,7 @@ function CurrentTopicsSection() {
     if (!readerOpen) return;
     const previousOverflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";
-    const closeOnEscape = (event: KeyboardEvent) => {
-      if (event.key === "Escape") setReaderOpen(false);
-    };
+    const closeOnEscape = (event: KeyboardEvent) => { if (event.key === "Escape") setReaderOpen(false); };
     window.addEventListener("keydown", closeOnEscape);
     return () => {
       document.body.style.overflow = previousOverflow;
@@ -275,55 +283,76 @@ function CurrentTopicsSection() {
     };
   }, [readerOpen]);
 
+  const explainHeadline = (item: LiveHeadline) => {
+    const text = item.summary || "A publicação não disponibilizou um resumo no feed RSS. Consulta a fonte original para conhecer os detalhes.";
+    return [
+      { title: "O que está a ser noticiado?", body: text },
+      { title: "Como interpretar esta informação?", body: "Separa os factos confirmados das opiniões e das previsões. Repara em quem está a comunicar, quando aconteceu e que dados concretos são apresentados." },
+      { title: "Porque pode ser importante?", body: "Uma notícia ganha significado quando percebemos quem é afetado, que consequências pode ter e o que ainda falta esclarecer. O resumo disponível não substitui o contexto completo da reportagem." },
+      { title: "O que vale a pena questionar?", body: "Que informação está em falta? Existem outras fontes independentes a confirmar os mesmos factos? Que perspetivas ainda não foram ouvidas?" },
+    ];
+  };
+
   return <section className="current-topics-section" id="atualidade">
     <div className="container">
       <div className="section-heading current-topics-heading">
         <div><p className="eyebrow">O mundo não pára</p><h2>O que está a<br/><em>acontecer agora?</em></h2></div>
-        <p className="heading-note">Notícias para acompanhar, ideias para questionar e temas para conversar. Consulta sempre a publicação original e o seu contexto.</p>
+        <p className="heading-note">Acompanha notícias, compreende o contexto e guarda leituras para rever mais tarde — sem sair do Me Faça Entender.</p>
       </div>
       <div className="current-topics-grid">
         <div className="live-news-panel">
-          <div className="live-news-top"><span><i/> EM ATUALIZAÇÃO</span><small>Fontes externas · títulos e ligações</small></div>
+          <div className="live-news-top"><span><i/> EM ATUALIZAÇÃO</span><small>Fontes externas · leitura e explicação</small></div>
           {loading && <p className="news-state">A procurar as últimas notícias…</p>}
-          {!loading && headlines.length > 0 && <div className="news-featured-wrap"><button type="button" className="news-featured" onClick={()=>setReaderOpen(true)} style={{border:0,textAlign:"left",width:"100%",cursor:"pointer",font:"inherit"}}>{headlines[activeHeadline]?.image ? <img src={headlines[activeHeadline].image} alt="" loading="lazy"/> : <div className="news-featured-placeholder"><span>ME FAÇA<br/>ENTENDER</span><b>O mundo em contexto</b></div>}<span className="news-featured-copy"><small>{headlines[activeHeadline]?.category} · {headlines[activeHeadline]?.source}</small><b>{headlines[activeHeadline]?.title}</b><em>Ler resumo dentro do Me Faça Entender <ArrowUpRight size={14}/></em></span></button><div className="news-featured-controls"><span>{String(activeHeadline+1).padStart(2,"0")} / {String(headlines.length).padStart(2,"0")}</span><div><button type="button" aria-label="Notícia anterior" onClick={()=>setActiveHeadline(index=>(index-1+headlines.length)%headlines.length)}>←</button><button type="button" aria-label="Notícia seguinte" onClick={()=>setActiveHeadline(index=>(index+1)%headlines.length)}>→</button></div></div></div>}
+          {!loading && headlines.length > 0 && <div className="news-featured-wrap">
+            <button type="button" className="news-featured" onClick={()=>{setReaderTab("explain");setReaderOpen(true);}} style={{border:0,textAlign:"left",width:"100%",cursor:"pointer",font:"inherit"}}>
+              {selected?.image ? <img src={selected.image} alt="" loading="lazy"/> : <div className="news-featured-placeholder"><span>ME FAÇA<br/>ENTENDER</span><b>O mundo em contexto</b></div>}
+              <span className="news-featured-copy"><small>{selected?.category} · {selected?.source}</small><b>{selected?.title}</b><em>Abrir leitura e explicação dentro do site <ArrowUpRight size={14}/></em></span>
+            </button>
+            <div className="news-featured-controls"><span>{String(activeHeadline+1).padStart(2,"0")} / {String(headlines.length).padStart(2,"0")}</span><div><button type="button" aria-label="Notícia anterior" onClick={()=>setActiveHeadline(index=>(index-1+headlines.length)%headlines.length)}>←</button><button type="button" aria-label="Notícia seguinte" onClick={()=>setActiveHeadline(index=>(index+1)%headlines.length)}>→</button></div></div>
+            <div className="news-quick-list">{headlines.filter((_,i)=>i!==activeHeadline).slice(0,3).map((item)=> <button key={item.link} type="button" onClick={()=>{setActiveHeadline(headlines.indexOf(item));setReaderTab("explain");setReaderOpen(true);}}><small>{item.category} · {item.source}</small><b>{item.title}</b></button>)}</div>
+          </div>}
           {!loading && feedError && <div className="news-fallback"><b>As notícias não carregaram desta vez.</b><p>As perguntas e os temas de debate continuam disponíveis. Podes consultar as fontes diretamente.</p><a href="https://www.bbc.com/portuguese" target="_blank" rel="noreferrer">BBC Brasil <ArrowUpRight size={13}/></a></div>}
-          <small className="news-credit">Ao abrir uma chamada, lês aqui o resumo disponibilizado no feed. O artigo integral e a autoria continuam na fonte original; as nossas análises próprias são publicadas integralmente nesta plataforma.</small>
+          <small className="news-credit">A explicação é uma leitura editorial própria baseada no resumo disponível. Para o texto integral, disponibilizamos a página original dentro do leitor quando a publicação permite incorporação.</small>
         </div>
         <aside className="daily-question-panel">
-          <p className="eyebrow eyebrow--yellow">Pergunta do dia · {daily.category}</p>
-          <span className="daily-question-mark">?</span>
-          <h3>{daily.question}</h3>
+          <p className="eyebrow eyebrow--yellow">Pergunta do dia · {daily.category}</p><span className="daily-question-mark">?</span><h3>{daily.question}</h3>
           <div className="daily-question-options"><span>{daily.left}</span><span>{daily.right}</span></div>
           <p>Não há resposta automática. O importante é apresentar razões, ouvir outras perspetivas e rever a própria opinião.</p>
-          <a className="button" href={FALA_URL ? `${FALA_URL.replace(/\/$/, "")}/debates` : "#comunidade"}>Levar para a conversa <ArrowUpRight size={16}/></a>
+          <a className="button" href={FALA_URL ? `${FALA_URL.replace(/\\/$/, "")}/debates` : "#comunidade"}>Levar para a conversa <ArrowUpRight size={16}/></a>
         </aside>
       </div>
-      {readerOpen && headlines[activeHeadline] && (
-        <div className="news-reader-backdrop" role="dialog" aria-modal="true" aria-label="Leitura de atualidade" onClick={() => setReaderOpen(false)}>
-          <article className="news-reader-panel" onClick={event => event.stopPropagation()}>
-            <header className="news-reader-header">
-              <span>ME FAÇA ENTENDER <i>·</i> LEITURA DE ATUALIDADE</span>
-              <button type="button" onClick={() => setReaderOpen(false)} aria-label="Fechar leitura">×</button>
-            </header>
-            <div className="news-reader-content">
-              <p className="news-reader-kicker">{headlines[activeHeadline].category} · {headlines[activeHeadline].source}</p>
-              <h2>{headlines[activeHeadline].title}</h2>
-              <p className="news-reader-date">{headlines[activeHeadline].date ? new Date(headlines[activeHeadline].date).toLocaleDateString("pt-PT", { dateStyle: "long" }) : "Atualidade"}</p>
-              {headlines[activeHeadline].image && <img className="news-reader-image" src={headlines[activeHeadline].image} alt="" />}
-              <div className="news-reader-article">
-                {headlines[activeHeadline].summary
-                  ? <p>{headlines[activeHeadline].summary}</p>
-                  : <p>A publicação não disponibilizou o texto no seu feed RSS. O título e a referência continuam aqui, mas não há conteúdo suficiente para apresentar uma leitura completa.</p>}
-              </div>
-              <p className="news-reader-note">Este é o conteúdo textual disponibilizado pela publicação no feed. Quando a fonte fornece apenas um excerto, mostramos esse excerto sem inventar o restante artigo. A autoria e a versão integral permanecem com a publicação original.</p>
-              <a className="news-reader-source" href={headlines[activeHeadline].link} target="_blank" rel="noreferrer">Ver publicação original <ArrowUpRight size={16} /></a>
+      {readerOpen && selected && <div className="news-reader-backdrop" role="dialog" aria-modal="true" aria-label="Leitura e explicação da notícia" onClick={() => setReaderOpen(false)}>
+        <article className="news-reader-panel news-reader-panel--expanded" onClick={event => event.stopPropagation()}>
+          <header className="news-reader-header"><span>ME FAÇA ENTENDER <i>·</i> LEITURA DE ATUALIDADE</span><button type="button" onClick={() => setReaderOpen(false)} aria-label="Fechar leitura">×</button></header>
+          <div className="news-reader-content">
+            <p className="news-reader-kicker">{selected.category} · {selected.source}</p><h2>{selected.title}</h2>
+            <p className="news-reader-date">{selected.date ? new Date(selected.date).toLocaleDateString("pt-PT", { dateStyle: "long" }) : "Atualidade"}</p>
+            {selected.image && <img className="news-reader-image" src={selected.image} alt="" />}
+            <div className="news-reader-actions">
+              <button type="button" className={savedArticles.includes(selected.link) ? "is-saved" : ""} onClick={()=>saveArticle(selected)}>{savedArticles.includes(selected.link) ? "✓ Guardado no arquivo" : "＋ Guardar para ler depois"}</button>
+              <button type="button" onClick={async()=>{try{if(navigator.share)await navigator.share({title:selected.title,url:selected.link});else await navigator.clipboard.writeText(selected.link);}catch{/* Partilha cancelada. */}}}><Share2 size={15}/> Partilhar</button>
             </div>
-          </article>
-        </div>
-      )}
+            <div className="news-reader-tabs" role="tablist" aria-label="Modo de leitura">
+              <button type="button" role="tab" aria-selected={readerTab==="explain"} className={readerTab==="explain"?"active":""} onClick={()=>setReaderTab("explain")}>Explicar de outra forma</button>
+              <button type="button" role="tab" aria-selected={readerTab==="source"} className={readerTab==="source"?"active":""} onClick={()=>setReaderTab("source")}>Artigo original completo</button>
+            </div>
+            {readerTab==="explain" ? <div className="news-explanation">
+              <div className="news-explanation-intro"><Sparkles size={17}/><span><b>Vamos por partes.</b><small>Uma leitura clara para perceber o assunto e pensar criticamente.</small></span></div>
+              {explainHeadline(selected).map((part,index)=><section key={part.title}><span>0{index+1}</span><div><h3>{part.title}</h3><p>{part.body}</p></div></section>)}
+              <p className="news-reader-note">Nota: esta explicação usa apenas o texto que a fonte disponibilizou no feed. Não inventa parágrafos em falta nem substitui a reportagem completa.</p>
+            </div> : <div className="news-source-reader">
+              <div className="news-source-toolbar"><span>Fonte original · {selected.source}</span><a href={selected.link} target="_blank" rel="noreferrer">Abrir fora do leitor <ArrowUpRight size={14}/></a></div>
+              <iframe src={selected.link} title={`Artigo original: ${selected.title}`} loading="lazy" referrerPolicy="strict-origin-when-cross-origin" />
+              <p>Se a publicação bloquear a incorporação, usa “Abrir fora do leitor”. O site de origem controla a apresentação e os direitos do artigo.</p>
+            </div>}
+            <a className="news-reader-source" href={selected.link} target="_blank" rel="noreferrer">Consultar a publicação original <ArrowUpRight size={16}/></a>
+          </div>
+        </article>
+      </div>}
       <div className="discussion-topics"><div className="discussion-topics-heading"><div><p className="eyebrow">Assuntos para explorar</p><h3>Nem tudo é notícia. Tudo pode gerar uma boa pergunta.</h3></div><a href="/modo-quiz" className="text-link">Testar conhecimentos <ArrowUpRight size={15}/></a></div>
         <div className="discussion-topic-grid">{discussionPrompts.map((item,index)=><article className="discussion-topic" key={item.question}><span>{item.category} · 0{index+1}</span><h4>{item.question}</h4><p><b>Perspetiva A:</b> {item.left}</p><p><b>Perspetiva B:</b> {item.right}</p></article>)}</div>
       </div>
+      {savedArticles.length>0 && <div className="news-archive"><div><p className="eyebrow">A tua biblioteca</p><h3>Leituras guardadas</h3></div><p>{savedArticles.length} notícia(s) guardada(s) neste dispositivo. Abre uma leitura e consulta a fonte quando quiseres.</p><button type="button" onClick={()=>{const first=headlines.findIndex(item=>savedArticles.includes(item.link));if(first>=0){setActiveHeadline(first);setReaderTab("explain");setReaderOpen(true);}}}>Abrir uma leitura guardada <ArrowUpRight size={15}/></button></div>}
     </div>
   </section>;
 }
