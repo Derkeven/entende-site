@@ -232,6 +232,10 @@ function CurrentTopicsSection() {
         return Array.from(xml.querySelectorAll("item")).slice(0, 5).map(item => {
           const media = item.getElementsByTagNameNS("*", "thumbnail")[0] || item.getElementsByTagNameNS("*", "content")[0];
           const description = item.querySelector("description")?.textContent || "";
+          const encodedContent = item.getElementsByTagNameNS("*", "encoded")[0]?.textContent || "";
+          const rawContent = encodedContent || description;
+          const contentDocument = new DOMParser().parseFromString(rawContent, "text/html");
+          const summary = (contentDocument.body.textContent || "").replace(/\\s+/g, " ").trim();
           const descriptionImage = description.match(/<img[^>]+src="([^"]+)"/i)?.[1];
           return {
             title: item.querySelector("title")?.textContent?.trim() || "",
@@ -240,6 +244,7 @@ function CurrentTopicsSection() {
             source: feed.source,
             category: feed.category,
             image: media?.getAttribute("url") || descriptionImage || undefined,
+            summary,
           };
         }).filter(item => item.title && item.link);
       }));
@@ -255,6 +260,20 @@ function CurrentTopicsSection() {
     const timer = window.setInterval(load, 15 * 60 * 1000);
     return () => { active = false; window.clearInterval(timer); };
   }, []);
+
+  useEffect(() => {
+    if (!readerOpen) return;
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    const closeOnEscape = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setReaderOpen(false);
+    };
+    window.addEventListener("keydown", closeOnEscape);
+    return () => {
+      document.body.style.overflow = previousOverflow;
+      window.removeEventListener("keydown", closeOnEscape);
+    };
+  }, [readerOpen]);
 
   return <section className="current-topics-section" id="atualidade">
     <div className="container">
@@ -279,7 +298,30 @@ function CurrentTopicsSection() {
           <a className="button" href={FALA_URL ? `${FALA_URL.replace(/\/$/, "")}/debates` : "#comunidade"}>Levar para a conversa <ArrowUpRight size={16}/></a>
         </aside>
       </div>
-      {readerOpen && headlines[activeHeadline] && <div className="fixed inset-0 z-[100] grid place-items-center bg-black/75 p-4" role="dialog" aria-modal="true" aria-label="Leitura de atualidade" onClick={()=>setReaderOpen(false)}><article className="relative max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-3xl border border-border bg-background p-5 shadow-2xl sm:p-8" onClick={event=>event.stopPropagation()}><button type="button" onClick={()=>setReaderOpen(false)} className="absolute right-4 top-4 grid h-9 w-9 place-items-center rounded-full border border-border bg-card text-xl" aria-label="Fechar leitura">×</button><p className="eyebrow">{headlines[activeHeadline].category} · {headlines[activeHeadline].source}</p><h2 className="mt-3 pr-8 text-2xl font-semibold leading-tight sm:text-3xl">{headlines[activeHeadline].title}</h2><p className="mt-3 text-xs text-muted-foreground">{headlines[activeHeadline].date ? new Date(headlines[activeHeadline].date).toLocaleDateString("pt-PT") : "Atualidade"}</p>{headlines[activeHeadline].image && <img className="mt-5 max-h-72 w-full rounded-2xl object-cover" src={headlines[activeHeadline].image} alt="" /> }<div className="mt-5 space-y-4 text-sm leading-7 text-foreground"><p>{headlines[activeHeadline].summary || "A fonte não disponibilizou um resumo textual neste feed."}</p><p className="rounded-2xl bg-muted/60 p-4 text-xs leading-relaxed text-muted-foreground">Esta é a informação disponibilizada pela publicação no seu feed. Para consultar o artigo integral, as atualizações e todo o contexto original, abre a fonte identificada abaixo. O Me Faça Entender não atribui textos de terceiros à sua equipa editorial.</p></div><a className="button mt-6 inline-flex items-center gap-2" href={headlines[activeHeadline].link} target="_blank" rel="noreferrer">Abrir artigo na fonte original <ArrowUpRight size={16}/></a></article></div>}\n      <div className="discussion-topics"><div className="discussion-topics-heading"><div><p className="eyebrow">Assuntos para explorar</p><h3>Nem tudo é notícia. Tudo pode gerar uma boa pergunta.</h3></div><a href="/modo-quiz" className="text-link">Testar conhecimentos <ArrowUpRight size={15}/></a></div>
+      {readerOpen && headlines[activeHeadline] && (
+        <div className="news-reader-backdrop" role="dialog" aria-modal="true" aria-label="Leitura de atualidade" onClick={() => setReaderOpen(false)}>
+          <article className="news-reader-panel" onClick={event => event.stopPropagation()}>
+            <header className="news-reader-header">
+              <span>ME FAÇA ENTENDER <i>·</i> LEITURA DE ATUALIDADE</span>
+              <button type="button" onClick={() => setReaderOpen(false)} aria-label="Fechar leitura">×</button>
+            </header>
+            <div className="news-reader-content">
+              <p className="news-reader-kicker">{headlines[activeHeadline].category} · {headlines[activeHeadline].source}</p>
+              <h2>{headlines[activeHeadline].title}</h2>
+              <p className="news-reader-date">{headlines[activeHeadline].date ? new Date(headlines[activeHeadline].date).toLocaleDateString("pt-PT", { dateStyle: "long" }) : "Atualidade"}</p>
+              {headlines[activeHeadline].image && <img className="news-reader-image" src={headlines[activeHeadline].image} alt="" />}
+              <div className="news-reader-article">
+                {headlines[activeHeadline].summary
+                  ? <p>{headlines[activeHeadline].summary}</p>
+                  : <p>A publicação não disponibilizou o texto no seu feed RSS. O título e a referência continuam aqui, mas não há conteúdo suficiente para apresentar uma leitura completa.</p>}
+              </div>
+              <p className="news-reader-note">Este é o conteúdo textual disponibilizado pela publicação no feed. Quando a fonte fornece apenas um excerto, mostramos esse excerto sem inventar o restante artigo. A autoria e a versão integral permanecem com a publicação original.</p>
+              <a className="news-reader-source" href={headlines[activeHeadline].link} target="_blank" rel="noreferrer">Ver publicação original <ArrowUpRight size={16} /></a>
+            </div>
+          </article>
+        </div>
+      )}
+      <div className="discussion-topics"><div className="discussion-topics-heading"><div><p className="eyebrow">Assuntos para explorar</p><h3>Nem tudo é notícia. Tudo pode gerar uma boa pergunta.</h3></div><a href="/modo-quiz" className="text-link">Testar conhecimentos <ArrowUpRight size={15}/></a></div>
         <div className="discussion-topic-grid">{discussionPrompts.map((item,index)=><article className="discussion-topic" key={item.question}><span>{item.category} · 0{index+1}</span><h4>{item.question}</h4><p><b>Perspetiva A:</b> {item.left}</p><p><b>Perspetiva B:</b> {item.right}</p></article>)}</div>
       </div>
     </div>

@@ -509,3 +509,73 @@ html{scroll-behavior:smooth;scroll-padding-top:92px}
 .article-body li{font-size:15px;line-height:1.75;margin:.55em 0}
 .article-body .analogy,.article-body .takeaway{border-radius:18px;padding:22px;margin:34px 0}
 @media(max-width:700px){.article-cover-wrap{margin:22px auto 30px}.article-cover{border-radius:15px;max-height:300px}.article-body>p,.article-body section>p{font-size:16px;line-height:1.82}}
+
+
+/* Leitura de notícias dentro da página: painel próprio, sempre acima do site. */
+.news-reader-backdrop{
+  position:fixed;inset:0;z-index:10000;display:flex;align-items:center;justify-content:center;
+  padding:clamp(10px,3vw,28px);background:rgba(7,8,12,.82);backdrop-filter:blur(9px);
+  -webkit-backdrop-filter:blur(9px);
+}
+.news-reader-panel{
+  width:min(900px,100%);max-height: min(92dvh,1000px);overflow-y:auto;overscroll-behavior:contain;
+  background:#fffefa;color:#242129;border:1px solid #e6dfd7;border-radius:20px;
+  box-shadow:0 30px 100px rgba(0,0,0,.4);scrollbar-width:thin;
+}
+.news-reader-header{
+  position:sticky;top:0;z-index:2;display:flex;align-items:center;justify-content:space-between;gap:16px;
+  padding:13px 20px;background:rgba(255,254,250,.96);border-bottom:1px solid #e9e3dc;backdrop-filter:blur(12px);
+}
+.news-reader-header>span{font:10px 'DM Mono',monospace;letter-spacing:.12em;color:#716a69}
+.news-reader-header i{color:#e0444c;font-style:normal}
+.news-reader-header button{
+  flex:0 0 38px;width:38px;height:38px;border:1px solid #ddd5cd;border-radius:50%;
+  background:#fff;color:#25232a;font-size:25px;line-height:1;cursor:pointer;
+}
+.news-reader-content{max-width:760px;margin:0 auto;padding:clamp(22px,5vw,48px)}
+.news-reader-kicker{margin:0 0 14px;color:#c83d48;font:11px 'DM Mono',monospace;letter-spacing:.1em;text-transform:uppercase}
+.news-reader-content h2{margin:0;max-width:22ch;font-size:clamp(27px,4.4vw,46px);line-height:1.08;letter-spacing:-.05em;color:#211f25}
+.news-reader-date{margin:16px 0 0;color:#777078;font-size:12px}
+.news-reader-image{display:block;width:100%;max-height:390px;object-fit:cover;margin:28px 0;border-radius:14px}
+.news-reader-article{margin-top:28px;color:#302d34}
+.news-reader-article p{margin:0;font-size:clamp(16px,1.5vw,18px);line-height:1.9;white-space:pre-line}
+.news-reader-note{margin:28px 0 0;padding:16px;border-left:3px solid #d94a52;background:#f4eee8;color:#6c6466;font-size:12px;line-height:1.7}
+.news-reader-source{display:inline-flex;align-items:center;gap:9px;margin-top:24px;padding:12px 17px;background:#df424b;color:#fff;border-radius:999px;font-size:12px;font-weight:700}
+.news-reader-source:hover{background:#c9323c}
+.dark-mode .news-reader-panel{background:#15151b;color:#f3edf0;border-color:#39343d}
+.dark-mode .news-reader-header{background:rgba(21,21,27,.96);border-color:#39343d}
+.dark-mode .news-reader-header>span{color:#b9afb5}
+.dark-mode .news-reader-header button{background:#24232b;border-color:#49434d;color:#f3edf0}
+.dark-mode .news-reader-content h2,.dark-mode .news-reader-article{color:#f3edf0}
+.dark-mode .news-reader-date{color:#aaa1a8}
+.dark-mode .news-reader-note{background:#24212a;color:#c9c0c7;border-color:#df5961}
+@media(max-width:600px){
+  .news-reader-backdrop{padding:0;align-items:stretch}
+  .news-reader-panel{max-height:100dvh;border-radius:0;border:0}
+  .news-reader-header{padding:11px 16px}
+  .news-reader-content{padding:24px 19px 34px}
+  .news-reader-image{max-height:240px;border-radius:10px}
+}
+
+/* Tema claro e escuro com superfícies realmente distintas em toda a página principal. */
+:root:not(.dark-mode) body{background:#f7f5f0;color:#25232a}
+:root:not(.dark-mode) .context-section{background:#eee8df;color:#25232a}
+:root:not(.dark-mode) .search-section,:root:not(.dark-mode) .reference-search,:root:not(.dark-mode) .social-section{background:#fffefa;color:#25232a}
+:root:not(.dark-mode) .articles-section{background:#f7f5f0;color:#25232a}
+:root:not(.dark-mode) .current-topics-section,:root:not(.dark-mode) .categories-section,:root:not(.dark-mode) .about-section,:root:not(.dark-mode) .how-section,:root:not(.dark-mode) .debate-preview,:root:not(.dark-mode) .community-section,:root:not(.dark-mode) .contact-section{background:#f2eee8;color:#25232a}
+:root:not(.dark-mode) .live-news-panel,:root:not(.dark-mode) .daily-question-panel,:root:not(.dark-mode) .discussion-topic,:root:not(.dark-mode) .search-result,:root:not(.dark-mode) .reference-result{background:#fffefa;color:#25232a;border-color:#e4ddd4}
+:root:not(.dark-mode) .article-card,:root:not(.dark-mode) .article-card--featured{background:#fff;border-color:#e5ded5}
+:root:not(.dark-mode) .article-info>p:not(.article-category),:root:not(.dark-mode) .heading-note,:root:not(.dark-mode) .daily-question-panel>p{color:#6d6870}
+:root:not(.dark-mode) .search-controls input,:root:not(.dark-mode) .search-controls select,:root:not(.dark-mode) .reference-input-label input{background:#fff;color:#25232a;border-color:#d9d1c8}
+:root:not(.dark-mode) .interest-guide{background:linear-gradient(135deg,#f0e8df,#fffdfa 62%,#f2e9df);color:#25232a}
+.dark-mode body{background:#101014;color:#f1ece7}
+.dark-mode .context-section{background:#1c1a20;color:#f1ece7}
+.dark-mode .search-section,.dark-mode .reference-search,.dark-mode .social-section,.dark-mode .articles-section{background:#15151b;color:#f1ece7}
+.dark-mode .current-topics-section,.dark-mode .categories-section,.dark-mode .about-section,.dark-mode .how-section,.dark-mode .debate-preview,.dark-mode .community-section,.dark-mode .contact-section{background:#101319;color:#f1ece7}
+.dark-mode .live-news-panel,.dark-mode .daily-question-panel,.dark-mode .discussion-topic,.dark-mode .search-result,.dark-mode .reference-result{background:#1b1c24;color:#f1ece7;border-color:#353640}
+.dark-mode .article-card,.dark-mode .article-card--featured{background:#1b1c24;border-color:#353640}
+.dark-mode .article-info>p:not(.article-category),.dark-mode .heading-note,.dark-mode .daily-question-panel>p,.dark-mode .social-heading>p{color:#b7b2bc}
+.dark-mode .search-controls input,.dark-mode .search-controls select,.dark-mode .reference-input-label input{background:#1b1c24;color:#f1ece7;border-color:#41414d}
+.dark-mode .interest-guide{background:linear-gradient(135deg,#1b1a20,#24212b);color:#f1ece7;border-color:#39343d}
+.dark-mode .interest-chip{background:#292630;border-color:#48414b;color:#eee8e5}
+.dark-mode .interest-chip.is-selected{background:#d65a5f;border-color:#d65a5f;color:#fff}
