@@ -354,6 +354,7 @@ export default function Index() {
         <PodcastSection />
         <CultureSection />
         <MediaSection />
+        <DebatePreview />
         <CommunitySection />
         <HowSection />
         <AboutSection />
