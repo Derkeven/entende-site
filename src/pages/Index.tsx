@@ -15,6 +15,9 @@ const timeContent: Record<TimePeriod, { label: string; messages: string[]; sugge
 };
 function currentPeriod(): TimePeriod { const hour = new Date().getHours(); if (hour >= 6 && hour < 12) return "morning"; if (hour >= 12 && hour < 18) return "afternoon"; if (hour >= 18 && hour < 22) return "evening"; return "night"; }
 
+function readLocalStorage(key: string, fallback = ""): string { try { return window.localStorage.getItem(key) ?? fallback; } catch { return fallback; } }
+function writeLocalStorage(key: string, value: string): void { try { window.localStorage.setItem(key, value); } catch { /* Storage may be unavailable; the page must still work. */ } }
+
 const WA = "https://wa.me/5512997645146";
 const FACEBOOK_PAGE = "https://www.facebook.com/share/1JRKkxGoLm/?mibextid=wwXIfr";
 const FACEBOOK_CREATOR = "https://www.facebook.com/DerkevenFeliz";
@@ -83,11 +86,11 @@ function Hero() {
 
 function ContextSection() {
   const [period, setPeriod] = useState<TimePeriod>(currentPeriod);
-  const [messageIndex, setMessageIndex] = useState(() => Number(window.localStorage.getItem("mfe-message-index") || 0));
+  const [messageIndex, setMessageIndex] = useState(() => Number(readLocalStorage("mfe-message-index", "0")));
   useEffect(() => { const timer = window.setInterval(() => setPeriod(currentPeriod()), 60000); return () => window.clearInterval(timer); }, []);
   const content = timeContent[period];
   const nextMessage = () => { let next = Math.floor(Math.random() * content.messages.length);
-    if (content.messages.length > 1 && next === messageIndex) next = (next + 1) % content.messages.length; setMessageIndex(next); window.localStorage.setItem("mfe-message-index", String(next)); };
+    if (content.messages.length > 1 && next === messageIndex) next = (next + 1) % content.messages.length; setMessageIndex(next); writeLocalStorage("mfe-message-index", String(next)); };
   return <section className="context-section" aria-live="polite"><div className="container context-inner"><div><p className="eyebrow"><Sparkles size={14} /> {content.label}</p><h2>{content.messages[messageIndex % content.messages.length]}</h2><p>{content.suggestion} O conteúdo adapta-se ao teu horário local, sem alterar o tema que escolheste.</p></div><button className="button button--outline" type="button" onClick={nextMessage}><RefreshCw size={16} /> Outra mensagem</button></div></section>;
 }
 
@@ -289,13 +292,13 @@ function CategorySection() { return <section id="explorar" className="section ca
 function InterestGuide() {
   const options = categories.map(([, title]) => title);
   const [selected, setSelected] = useState<string[]>(() => {
-    try { return JSON.parse(window.localStorage.getItem("mfe-interests") || "[]"); }
+    try { return JSON.parse(readLocalStorage("mfe-interests", "[]")); }
     catch { return []; }
   });
   const toggle = (value: string) => {
     setSelected(current => {
       const next = current.includes(value) ? current.filter(item => item !== value) : [...current, value];
-      window.localStorage.setItem("mfe-interests", JSON.stringify(next));
+      writeLocalStorage("mfe-interests", JSON.stringify(next));
       window.dispatchEvent(new Event("mfe-interests-change"));
       return next;
     });
@@ -316,8 +319,8 @@ function FeaturedArticles({ articles }: { articles: Article[] }) {
   useEffect(() => {
     if (!articles.length) return;
     const key = "mfe-reading-mix-" + new Date().toISOString().slice(0,10);
-    let seed = window.localStorage.getItem(key);
-    if (!seed) { seed = String(Math.random()); window.localStorage.setItem(key, seed); }
+    let seed = readLocalStorage(key);
+    if (!seed) { seed = String(Math.random()); writeLocalStorage(key, seed); }
     const offset = Math.floor(Number(seed) * articles.length);
     setOrder([...articles.slice(offset), ...articles.slice(0, offset)]);
   }, [articles]);
@@ -330,8 +333,8 @@ function PodcastSection() { return <section id="podcast" className="podcast-sect
 
 
 function MediaSection() {
-  const [reactions,setReactions]=useState<Record<string,string>>(()=>{try{return JSON.parse(window.localStorage.getItem("mfe-gallery-reactions")||"{}");}catch{return {};}});
-  useEffect(()=>{window.localStorage.setItem("mfe-gallery-reactions",JSON.stringify(reactions));},[reactions]);
+  const [reactions,setReactions]=useState<Record<string,string>>(()=>{try{return JSON.parse(readLocalStorage("mfe-gallery-reactions", "{}"));}catch{return {};}});
+  useEffect(()=>{writeLocalStorage("mfe-gallery-reactions",JSON.stringify(reactions));},[reactions]);
   const [reactionOpen,setReactionOpen]=useState<string|null>(null);
   const [selected,setSelected]=useState<{src:string;title:string;description:string}|null>(null);
   const galleryRef=useRef<HTMLDivElement>(null);
