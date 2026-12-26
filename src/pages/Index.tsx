@@ -173,6 +173,28 @@ function SearchSection({ articles }: { articles: Article[] }) {
 }
 
 
+function ReferenceSearch() {
+  const [term, setTerm] = useState("");
+  const [items, setItems] = useState<Array<{pageid:number;title:string;extract?:string;fullurl?:string}>>([]);
+  const [loading, setLoading] = useState(false);
+  useEffect(() => {
+    if (term.trim().length < 3) { setItems([]); return; }
+    const controller = new AbortController();
+    const timer = window.setTimeout(async () => {
+      setLoading(true);
+      try {
+        const url = "https://pt.wikipedia.org/w/api.php?action=query&generator=search&gsrsearch=" + encodeURIComponent(term) + "&gsrlimit=5&prop=extracts%7Cinfo&exintro=1&explaintext=1&inprop=url&format=json&origin=*";
+        const response = await fetch(url, {signal:controller.signal});
+        const data = await response.json();
+        setItems(Object.values(data.query?.pages ?? {}) as Array<{pageid:number;title:string;extract?:string;fullurl?:string}>);
+      } catch { if (!controller.signal.aborted) setItems([]); }
+      finally { if (!controller.signal.aborted) setLoading(false); }
+    }, 450);
+    return () => { window.clearTimeout(timer); controller.abort(); };
+  }, [term]);
+  return <section className="reference-search"><div className="container"><div className="section-heading"><div><p className="eyebrow">Pesquisa alargada</p><h2>Não encontraste?<br/><em>Vamos procurar.</em></h2></div><p className="heading-note">Procuramos referências externas e mostramos uma síntese curta com ligação à fonte.</p></div><label className="reference-input-label">O que queres compreender?<input value={term} onChange={event => setTerm(event.target.value)} placeholder="Escreve um tema, conceito ou pergunta…"/></label>{loading && <p className="empty-result">A procurar fontes de referência…</p>}<div className="reference-results">{items.map(item => <a className="reference-result" href={item.fullurl || "https://pt.wikipedia.org/wiki/" + encodeURIComponent(item.title)} target="_blank" rel="noreferrer" key={item.pageid}><span><b>{item.title}</b><small>{(item.extract || "Abre a referência para consultar o conteúdo completo.").slice(0,260)}…</small><em>Fonte: Wikipédia · Consultar original <ArrowUpRight size={14}/></em></span><ArrowUpRight size={17}/></a>)}</div><small className="reference-note">Esta pesquisa usa a API pública da Wikipédia em português. Apresentamos excertos e referências, não copiamos artigos completos nem atribuímos textos de terceiros ao Me Faça Entender.</small></div></section>;
+}
+
 function CategorySection() { return <section id="explorar" className="section categories-section"><div className="container"><div className="section-heading"><div><p className="eyebrow">Escolhe o teu caminho</p><h2>O que queres<br /><em>entender</em> hoje?</h2></div><p className="heading-note">Não há perguntas demasiado básicas.<br />Só respostas que ainda não encontrámos.</p></div><Reveal className="category-list">{categories.map(([number, title, desc]) => <a href="#artigos" className={`category-row category-row--${Number(number) % 2 ? "light" : "yellow"}`} key={number}><span className="category-number">{number}</span><span className="category-title">{title}</span><span className="category-desc">{desc}</span><ChevronRight className="category-arrow" size={22} /></a>)}</Reveal></div></section>; }
 
 
@@ -307,6 +329,7 @@ export default function Index() {
         <CategorySection />
         <FeaturedArticles articles={articles} />
         <SearchSection articles={articles} />
+        <ReferenceSearch />
         <PodcastSection />
         <CultureSection />
         <MediaSection />
