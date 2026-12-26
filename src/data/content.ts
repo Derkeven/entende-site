@@ -142,6 +142,62 @@ export const articles: Article[] = [
     curiosity:"O género de um filme pode ser híbrido: uma comédia pode também ser ficção científica, romance ou mistério.",
     sources:[source("AFI Catalog — American Film Institute","https://catalog.afi.com/")]
   },
+
+  {
+    slug:"alimentacao-equilibrada",title:"O que é uma alimentação equilibrada?",category:"Saúde e fitness",description:"Princípios simples para compreender variedade, equilíbrio e escolhas alimentares.",time:"5 min",image:"/images/article-sleep.svg",accent:"cream",tags:["nutrição","saúde","alimentação"],
+    intro:"Uma alimentação equilibrada não depende de um alimento milagroso nem de regras extremas. O princípio é combinar variedade, adequação às necessidades individuais e hábitos que possam ser mantidos ao longo do tempo.",
+    sections:[
+      {title:"Variedade antes de promessas",paragraphs:["Frutas, hortícolas, leguminosas, cereais integrais e fontes adequadas de proteína podem fazer parte de padrões alimentares saudáveis. As necessidades variam com idade, atividade, cultura, disponibilidade e condições individuais.","Desconfia de dietas que prometem resultados rápidos, proíbem grupos inteiros de alimentos sem razão clínica ou vendem suplementos como solução universal."]},
+      {title:"O contexto importa",paragraphs:["A água, a segurança dos alimentos, o acesso a opções nutritivas e a rotina diária também contam. Não existe um único prato perfeito para todas as pessoas ou países.","Quem tem necessidades clínicas específicas deve procurar orientação de um profissional de saúde qualificado."]}
+    ],
+    takeaway:["Procura variedade e equilíbrio ao longo do tempo.","Evita promessas de dietas milagrosas e soluções extremas.","Adapta as escolhas às necessidades e ao contexto de cada pessoa."],
+    curiosity:"A Organização Mundial da Saúde recomenda limitar o consumo de sal e açúcares livres como parte de uma alimentação saudável.",
+    sources:[source("OMS — Healthy diet","https://www.who.int/news-room/fact-sheets/detail/healthy-diet")]
+  },
+  {
+    slug:"comecar-a-treinar",title:"Como começar a treinar sem complicar?",category:"Saúde e fitness",description:"Consistência, progressão e recuperação: três ideias para criar uma rotina sustentável.",time:"5 min",image:"/images/article-brain.svg",accent:"yellow",tags:["fitness","treino","atividade física"],
+    intro:"Começar a treinar não exige um plano extremo. Uma rotina simples, ajustada à condição física e aumentada gradualmente, tende a ser mais sustentável do que tentar fazer tudo de uma vez.",
+    sections:[
+      {title:"Começa com o que consegues repetir",paragraphs:["Escolhe atividades adequadas ao teu nível, como caminhar, exercícios com o peso do corpo ou desporto recreativo. Define dias e horários realistas e regista como te sentes.","Aumenta duração ou intensidade gradualmente. Dor forte, tonturas ou falta de ar fora do habitual são sinais para parar e procurar orientação."]},
+      {title:"Recuperação também é treino",paragraphs:["Sono, alimentação, hidratação e dias de recuperação ajudam o corpo a adaptar-se. O melhor plano não é o mais difícil: é aquele que consegues manter com segurança.","As recomendações gerais de atividade física variam por idade e condição; pessoas com limitações ou doenças devem adaptar o plano com apoio profissional."]}
+    ],
+    takeaway:["Começa num nível confortável e progride aos poucos.","A recuperação faz parte do processo.","Adapta o treino à tua saúde, idade e experiência."],
+    curiosity:"A OMS recomenda que adultos acumulem atividade física aeróbica regular e incluam atividades de fortalecimento muscular na semana.",
+    sources:[source("OMS — Physical activity","https://www.who.int/news-room/fact-sheets/detail/physical-activity")]
+  },
+  {
+    slug:"entender-xg-futebol",title:"O que significa xG no futebol?",category:"Desporto e futebol",description:"Uma estatística que ajuda a avaliar a qualidade das oportunidades de golo.",time:"4 min",image:"/images/article-internet.svg",accent:"blue",tags:["futebol","estatística","desporto"],
+    intro:"xG significa expected goals, ou golos esperados. É uma estimativa da probabilidade de uma oportunidade terminar em golo, calculada a partir de características do remate e do contexto da jogada.",
+    sections:[
+      {title:"Uma probabilidade, não uma previsão",paragraphs:["Um remate com xG de 0,30 representa, no modelo utilizado, uma oportunidade que seria convertida aproximadamente três vezes em cada dez situações semelhantes. Não quer dizer que o jogador tenha marcado 30% de um golo.","Os modelos podem considerar distância, ângulo, tipo de assistência, parte do corpo e pressão defensiva. Cada fornecedor pode usar variáveis e métodos diferentes."]},
+      {title:"Como usar sem interpretar mal",paragraphs:["O xG ajuda a comparar a qualidade das oportunidades criadas, mas não explica tudo sobre uma partida. Não substitui observar decisões, posicionamento, defesa, contexto tático ou qualidade individual.","Uma equipa pode ter mais xG e perder o jogo. A estatística descreve oportunidades, não determina o resultado."]}
+    ],
+    takeaway:["xG estima a probabilidade de um remate resultar em golo.","É útil para analisar oportunidades, não para prever resultados com certeza.","Compara sempre modelos e contexto antes de tirar conclusões."],
+    curiosity:"Um remate de perto e sem oposição costuma ter maior xG do que um remate distante e com vários defesas à frente.",
+    sources:[source("Stats Perform — Expected Goals","https://www.statsperform.com/")]
+  },
+  {
+    slug:"estudar-com-mais-eficacia",title:"Como estudar para aprender, não apenas decorar",category:"Educação e aprendizagem",description:"Prática de recuperação, pausas e revisão espaçada podem tornar o estudo mais ativo.",time:"6 min",image:"/images/article-brain.svg",accent:"yellow",tags:["escola","estudo","aprendizagem"],
+    intro:"Ler a mesma página muitas vezes pode criar sensação de familiaridade sem garantir que consegues explicar o conteúdo. Estudar de forma ativa significa tentar recordar, resolver e explicar antes de consultar novamente os apontamentos.",
+    sections:[
+      {title:"Testa o que sabes",paragraphs:["Fecha o manual e tenta responder a perguntas, resolver um exercício ou explicar a matéria com as tuas palavras. Depois compara a resposta com os apontamentos e corrige o que faltou.","Errar durante a prática pode revelar exatamente o que ainda precisas de aprender. O objetivo não é decorar a resposta, mas perceber o raciocínio."]},
+      {title:"Distribui a revisão",paragraphs:["Em vez de concentrar tudo numa única sessão, volta ao tema em momentos diferentes. Alterna assuntos relacionados e reserva tempo para exercícios sem consultar a solução imediatamente.","A estratégia deve respeitar o tempo disponível, o tipo de disciplina e as necessidades de cada estudante."]}
+    ],
+    takeaway:["Tenta recordar antes de voltar a ler.","Resolve exercícios e explica conceitos com as tuas palavras.","Distribui a revisão por vários dias."],
+    curiosity:"A prática de recuperação e a revisão espaçada aparecem entre as estratégias de aprendizagem com evidência científica.",
+    sources:[source("Psychological Science in the Public Interest — Improving Students’ Learning With Effective Learning Techniques","https://journals.sagepub.com/doi/10.1177/1529100612453266")]
+  },
+  {
+    slug:"facto-opiniao-noticia",title:"Como distinguir facto, opinião e notícia?",category:"Política e atualidade",description:"Uma pequena rotina para avaliar informação antes de acreditar ou partilhar.",time:"5 min",image:"/images/article-ai.svg",accent:"blue",tags:["política","atualidade","literacia mediática"],
+    intro:"Uma notícia relata acontecimentos com base em informação verificável. Uma opinião interpreta ou avalia esses acontecimentos. Um texto pode misturar factos e opiniões, por isso vale a pena identificar cada afirmação e procurar a sua origem.",
+    sections:[
+      {title:"Faz três perguntas",paragraphs:["Quem publicou? Que provas apresenta? Outras fontes independentes confirmam a informação? Estas perguntas ajudam a perceber se estás perante uma notícia, comentário, publicidade ou conteúdo sem contexto.","Confirma a data, a autoria, a imagem original e se a frase foi retirada de uma entrevista ou documento maior. Uma publicação antiga pode voltar a circular como se fosse atual."]},
+      {title:"Partilhar também é uma decisão",paragraphs:["Se não conseguires confirmar uma afirmação, não a apresentes como facto. Procura a fonte original e distingue o que está comprovado daquilo que ainda é interpretação.","Em assuntos políticos, compara perspetivas diferentes e dá atenção a documentos, dados e declarações completas."]}
+    ],
+    takeaway:["Identifica a fonte, a data e a autoria.","Separa o que é verificável daquilo que é interpretação.","Confirma antes de partilhar."],
+    curiosity:"A literacia mediática inclui a capacidade de aceder, analisar, avaliar e criar conteúdos em diferentes meios.",
+    sources:[source("UNESCO — Media and Information Literacy","https://www.unesco.org/en/media-information-literacy")]
+  },
 ];
 
 export const getArticle = (slug: string) => articles.find((article) => article.slug === slug);
