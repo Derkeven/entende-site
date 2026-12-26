@@ -296,8 +296,7 @@ function CurrentTopicsSection() {
   return <section className="current-topics-section" id="atualidade">
     <div className="container">
       <div className="section-heading current-topics-heading">
-        <div><p className="eyebrow">O mundo não pára</p><h2>O que está a<br/><em>acontecer agora?</em></h2></div>
-        <p className="heading-note">Acompanha notícias, compreende o contexto e guarda leituras para rever mais tarde — sem sair do Me Faça Entender.</p>
+        <div><p className="eyebrow">O mundo não pára</p><h2>O que está a<br/><em>acontecer agora?</em></h2></div>        <p className="heading-note">Acompanha notícias, compreende o contexto e guarda leituras para rever mais tarde — sem sair do Me Faça Entender.</p>
       </div>
       <div className="current-topics-grid">
         <div className="live-news-panel">
@@ -318,7 +317,7 @@ function CurrentTopicsSection() {
           <p className="eyebrow eyebrow--yellow">Pergunta do dia · {daily.category}</p><span className="daily-question-mark">?</span><h3>{daily.question}</h3>
           <div className="daily-question-options"><span>{daily.left}</span><span>{daily.right}</span></div>
           <p>Não há resposta automática. O importante é apresentar razões, ouvir outras perspetivas e rever a própria opinião.</p>
-          <a className="button" href={FALA_URL ? `${FALA_URL.replace(/\\/$/, "")}/debates` : "#comunidade"}>Levar para a conversa <ArrowUpRight size={16}/></a>
+          <a className="button" href={FALA_URL ? `${FALA_URL.replace(/\/$/, "")}/debates` : "#comunidade"}>Levar para a conversa <ArrowUpRight size={16}/></a>
         </aside>
       </div>
       {readerOpen && selected && <div className="news-reader-backdrop" role="dialog" aria-modal="true" aria-label="Leitura e explicação da notícia" onClick={() => setReaderOpen(false)}>
@@ -555,4 +554,3 @@ export default function Index() {
     </>
   );
 }
-
