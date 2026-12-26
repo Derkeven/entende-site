@@ -46,7 +46,7 @@ function Header() {
   const [open, setOpen] = useState(false);
   const { theme, toggleTheme } = useTheme();
   const darkMode = theme === "dark";
-  const links = [["01", "Explorar", "#explorar"], ["02", "Atualidade", "#atualidade"], ["03", "Modo Quiz", "/modo-quiz"], ["04", "Sobre", "#sobre"]];
+  const links = [["01", "Explorar", "#explorar"], ["02", "Atualidade", "#atualidade"], ["03", "Artigos", "#artigos"], ["04", "Modo Quiz", "/modo-quiz"]];
   return <header className="site-header">
     <div className="container header-frame">
       <div className="header-meta"><span>ME FAÇA ENTENDER</span><span>CONHECIMENTO PARA A VIDA REAL</span><span className="header-availability">ABERTO A NOVAS PERGUNTAS <i>✦</i></span></div>
@@ -55,7 +55,7 @@ function Header() {
           {links.map(([number, label, href]) => <a key={href} href={href} onClick={() => setOpen(false)}><small>{number}</small>{label}</a>)}
           <a className="nav-search" href="#pesquisa" aria-label="Pesquisar conteúdos"><Search size={17} /></a>
           <button className="theme-toggle" type="button" onClick={toggleTheme} aria-pressed={darkMode} aria-label={darkMode ? "Desativar modo escuro" : "Ativar modo escuro"} title={darkMode ? "Desativar modo escuro" : "Ativar modo escuro"}>{darkMode ? <Sun size={16} /> : <Moon size={16} />}</button>
-          <a className="button button--small" href="#participar" onClick={() => setOpen(false)}>Fazer uma pergunta <ArrowUpRight size={16} /></a>
+          <a className="button button--small" href={DORVAN_URL || "#comunidade"} target={DORVAN_URL ? "_blank" : undefined} rel={DORVAN_URL ? "noreferrer" : undefined} onClick={() => setOpen(false)}>Entrar no Dorvan <ArrowUpRight size={16} /></a>
         </nav>
         <button className="menu-button" aria-label={open ? "Fechar menu" : "Abrir menu"} aria-expanded={open} onClick={() => setOpen(!open)}>{open ? <X /> : <Menu />}</button>
       </div>
@@ -78,7 +78,7 @@ function Hero() {
     return () => window.clearInterval(timer);
   }, []);
 
-  return <section id="inicio" className="hero"><div className="container hero-grid"><div className="hero-copy"><p className="eyebrow">Uma plataforma para mentes curiosas <span>●</span></p><h1>O mundo é complexo.<br /><em>Entender</em> não precisa de ser.</h1><p className="hero-lede">Da ciência aos memes, das grandes ideias às pequenas curiosidades, explicamos o que precisas de saber de uma forma simples, interessante e sem complicações.</p><div className="hero-actions"><a className="button" href="#explorar">Começar a explorar <ArrowUpRight size={18} /></a><a className="button button--quiz" href="/modo-quiz">🎮 Modo Quiz</a><a className="text-link" href="#podcast"><span className="play-circle"><Play size={13} fill="currentColor" /></span> Conhecer o podcast</a></div></div><div className={`hero-art hero-art--${bannerPeriod}`} aria-label={`Composição visual sobre perguntas e descoberta, ambiente de ${bannerPeriod}`}><div className="orbit orbit--one" /><div className="orbit orbit--two" /><div className="question-card">?<small>uma boa pergunta<br />abre uma porta</small></div><div className="art-note art-note--top">IDEIA <span>↗</span></div><div className="art-note art-note--bottom">PENSAR<br /><strong>→</strong> ENTENDER</div><div className="sun-dot" /></div></div><div className="container hero-foot"><span>Explorar é o primeiro passo</span><span className="line" /><span>01 / 04</span></div></section>;
+  return <section id="inicio" className="hero"><div className="container hero-grid"><div className="hero-copy"><p className="eyebrow">Uma plataforma para mentes curiosas <span>●</span></p><h1>O mundo é complexo.<br /><em>Entender</em> não precisa de ser.</h1><p className="hero-lede">Da ciência aos memes, das grandes ideias às pequenas curiosidades, explicamos o que precisas de saber de uma forma simples, interessante e sem complicações.</p><div className="hero-actions"><a className="button" href="#explorar">Começar a explorar <ArrowUpRight size={18} /></a><a className="button button--quiz" href="/modo-quiz">🎮 Modo Quiz</a></div></div><div className={`hero-art hero-art--${bannerPeriod}`} aria-label={`Composição visual sobre perguntas e descoberta, ambiente de ${bannerPeriod}`}><div className="orbit orbit--one" /><div className="orbit orbit--two" /><div className="question-card">?<small>uma boa pergunta<br />abre uma porta</small></div><div className="art-note art-note--top">IDEIA <span>↗</span></div><div className="art-note art-note--bottom">PENSAR<br /><strong>→</strong> ENTENDER</div><div className="sun-dot" /></div></div><div className="container hero-foot"><span>Explorar é o primeiro passo</span><span className="line" /><span>01 / 04</span></div></section>;
 }
 
 function ContextSection() {
@@ -96,13 +96,14 @@ function SearchSection({ articles }: { articles: Article[] }) {
   const [query, setQuery] = useState("");
   const [category, setCategory] = useState("Todas");
 
-  const filtered = articles.filter(
+  const hasSearch = query.trim().length > 0 || category !== "Todas";
+  const filtered = hasSearch ? articles.filter(
     (article) =>
       (category === "Todas" || article.category === category) &&
       `${article.title} ${article.description} ${article.tags.join(" ")}`
         .toLowerCase()
         .includes(query.toLowerCase())
-  );
+  ).slice(0, 5) : [];
 
   const categoryNames = [
     "Todas",
@@ -161,12 +162,9 @@ function SearchSection({ articles }: { articles: Article[] }) {
             </Link>
           ))}
 
-          {!filtered.length && (
-            <p className="empty-result">
-              Não encontrámos uma explicação com esses termos.
-              Tenta uma palavra diferente.
-            </p>
-          )}
+          {!hasSearch && <p className="empty-result">Escreve uma palavra ou escolhe uma categoria para encontrar uma explicação.</p>}
+          {hasSearch && !filtered.length && <p className="empty-result">Não encontrámos resultados. Experimenta outra palavra.</p>}
+          {filtered.length === 5 && <p className="search-more-note">A mostrar até cinco resultados. Refina a pesquisa para encontrar algo mais específico.</p>}
         </div>
       </div>
     </section>
@@ -284,7 +282,7 @@ function CurrentTopicsSection() {
   </section>;
 }
 
-function CategorySection() { return <section id="explorar" className="section categories-section"><div className="container"><div className="section-heading"><div><p className="eyebrow">Escolhe o teu caminho</p><h2>O que queres<br /><em>entender</em> hoje?</h2></div><p className="heading-note">Não há perguntas demasiado básicas.<br />Só respostas que ainda não encontrámos.</p></div><Reveal className="category-list">{categories.map(([number, title, desc]) => <a href="#artigos" className={`category-row category-row--${Number(number) % 2 ? "light" : "yellow"}`} key={number}><span className="category-number">{number}</span><span className="category-title">{title}</span><span className="category-desc">{desc}</span><ChevronRight className="category-arrow" size={22} /></a>)}</Reveal></div></section>; }
+function CategorySection() { return <section id="explorar" className="section categories-section"><div className="container"><div className="section-heading"><div><p className="eyebrow">Escolhe o teu caminho</p><h2>O que queres<br /><em>entender</em> hoje?</h2></div><p className="heading-note">Não há perguntas demasiado básicas.<br />Só respostas que ainda não encontrámos.</p></div><Reveal className="category-list">{categories.slice(0, 6).map(([number, title, desc]) => <a href="#artigos" className={`category-row category-row--${Number(number) % 2 ? "light" : "yellow"}`} key={number}><span className="category-number">{number}</span><span className="category-title">{title}</span><span className="category-desc">{desc}</span><ChevronRight className="category-arrow" size={22} /></a>)}</Reveal></div></section>; }
 
 
 function FeaturedArticles({ articles }: { articles: Article[] }) {
@@ -421,7 +419,7 @@ Assunto: ${data.get("subject")}
 
 ${data.get("message")}`; window.open(`${WA}?text=${encodeURIComponent(text)}`, "_blank", "noopener,noreferrer"); setSent(true); }; return <section id="contacto" className="section contact-section"><div className="container contact-grid"><div><p className="eyebrow">Vamos conversar</p><h2>Uma pergunta<br />de cada vez.</h2><p>Queres falar connosco? Encontra-nos no WhatsApp.</p><a className="whatsapp-link" href={WA} target="_blank" rel="noreferrer">+55 (12) 99764-5146 <ArrowUpRight size={16} /></a></div><form className="contact-form" onSubmit={submit}><label>Nome<input name="name" required placeholder="O teu nome" /></label><label>Contacto <span>(opcional)</span><input name="contact" placeholder="Email ou telefone" /></label><label>Assunto<input name="subject" required placeholder="Sobre o que queres falar?" /></label><label>Mensagem<textarea name="message" required rows={4} placeholder="Escreve a tua mensagem..." /></label><button className="button" type="submit">Enviar mensagem <ArrowUpRight size={17} /></button>{sent && <p className="form-note" role="status">A mensagem foi preparada no WhatsApp. Conclui o envio na aplicação.</p>}</form></div></section>; }
 
-function Footer() { return <footer className="footer"><div className="container"><div className="footer-top"><BrandMark dark /><p>Uma plataforma para transformar<br />informação em compreensão.</p><div className="footer-links"><div><b>Explorar</b><a href="#artigos">Artigos</a><a href="#explorar">Categorias</a><a href="#podcast">Podcast</a></div><div><b>Os nossos canais</b>{YOUTUBE_CHANNEL_URL ? <a href={YOUTUBE_CHANNEL_URL} target="_blank" rel="noreferrer">Canal oficial no YouTube</a> : <span className="footer-channel-pending">YouTube · link por configurar</span>}<a href={FACEBOOK_PAGE} target="_blank" rel="noreferrer">Página no Facebook</a><a href={FACEBOOK_CREATOR} target="_blank" rel="noreferrer">Perfil de Derkeven</a><a href={WA} target="_blank" rel="noreferrer">WhatsApp</a></div></div></div><div className="footer-bottom"><span>© {new Date().getFullYear()} Me Faça Entender</span><span>Menos confusão. <strong>Mais compreensão.</strong></span><span>Privacidade · Direitos de autor</span></div></div></footer>; }
+function Footer() { return <footer className="footer"><div className="container"><div className="footer-top"><BrandMark dark /><p>Uma plataforma para transformar<br />informação em compreensão.</p><div className="footer-links"><div><b>Explorar</b><a href="#artigos">Artigos</a><a href="#explorar">Categorias</a><a href="#comunidade">Dorvan</a></div><div><b>Os nossos canais</b>{YOUTUBE_CHANNEL_URL ? <a href={YOUTUBE_CHANNEL_URL} target="_blank" rel="noreferrer">Canal oficial no YouTube</a> : <span className="footer-channel-pending">YouTube · link por configurar</span>}<a href={FACEBOOK_PAGE} target="_blank" rel="noreferrer">Página no Facebook</a><a href={FACEBOOK_CREATOR} target="_blank" rel="noreferrer">Perfil de Derkeven</a><a href={WA} target="_blank" rel="noreferrer">WhatsApp</a></div></div></div><div className="footer-bottom"><span>© {new Date().getFullYear()} Me Faça Entender</span><span>Menos confusão. <strong>Mais compreensão.</strong></span><span>Privacidade · Direitos de autor</span></div></div></footer>; }
 
 
 function BackToTop() {
@@ -443,30 +441,10 @@ export default function Index() {
         <CategorySection />
         <FeaturedArticles articles={articles} />
         <SearchSection articles={articles} />
-        <ReferenceSearch />
-        <PodcastSection />
-        <CultureSection />
         <MediaSection />
         <DebatePreview />
         <CommunitySection />
-        <HowSection />
         <AboutSection />
-        <QuestionForm articles={articles} />
-        <SocialSection />
-        <ContactSection />
-        <section className="newsletter">
-          <div className="container newsletter-inner">
-            <div>
-              <p className="eyebrow">Em breve</p>
-              <h2>Aprende algo novo.<br /><em>Entende algo melhor.</em></h2>
-            </div>
-            <p>
-              Curiosidades, explicações e ideias interessantes para descobrires algo novo.
-              <br />
-              <span>Newsletter disponível numa próxima fase.</span>
-            </p>
-          </div>
-        </section>
       </main>
       <Footer />
       <BackToTop />
