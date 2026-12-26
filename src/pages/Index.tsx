@@ -197,7 +197,7 @@ function ReferenceSearch() {
 }
 
 
-type LiveHeadline = { title: string; link: string; source: string; date: string; category: string };
+type LiveHeadline = { title: string; link: string; source: string; date: string; category: string; image?: string };
 const newsFeeds = [
   { source: "BBC Brasil", category: "Mundo", url: "https://feeds.bbci.co.uk/portuguese/rss.xml" },
   { source: "BBC Tecnologia", category: "Tecnologia", url: "https://feeds.bbci.co.uk/news/technology/rss.xml" },
@@ -216,6 +216,7 @@ function CurrentTopicsSection() {
   const [headlines, setHeadlines] = useState<LiveHeadline[]>([]);
   const [loading, setLoading] = useState(true);
   const [feedError, setFeedError] = useState(false);
+  const [activeHeadline, setActiveHeadline] = useState(0);
   const daily = discussionPrompts[new Date().getDate() % discussionPrompts.length];
 
   useEffect(() => {
@@ -226,18 +227,25 @@ function CurrentTopicsSection() {
         if (!response.ok) throw new Error("Feed indisponível");
         const xml = new DOMParser().parseFromString(await response.text(), "application/xml");
         if (xml.querySelector("parsererror")) throw new Error("Feed inválido");
-        return Array.from(xml.querySelectorAll("item")).slice(0, 5).map(item => ({
-          title: item.querySelector("title")?.textContent?.trim() || "",
-          link: item.querySelector("link")?.textContent?.trim() || "",
-          date: item.querySelector("pubDate")?.textContent?.trim() || "",
-          source: feed.source,
-          category: feed.category,
-        })).filter(item => item.title && item.link);
+        return Array.from(xml.querySelectorAll("item")).slice(0, 5).map(item => {
+          const media = item.getElementsByTagNameNS("*", "thumbnail")[0] || item.getElementsByTagNameNS("*", "content")[0];
+          const description = item.querySelector("description")?.textContent || "";
+          const descriptionImage = description.match(/<img[^>]+src="([^"]+)"/i)?.[1];
+          return {
+            title: item.querySelector("title")?.textContent?.trim() || "",
+            link: item.querySelector("link")?.textContent?.trim() || "",
+            date: item.querySelector("pubDate")?.textContent?.trim() || "",
+            source: feed.source,
+            category: feed.category,
+            image: media?.getAttribute("url") || descriptionImage || undefined,
+          };
+        }).filter(item => item.title && item.link);
       }));
       if (!active) return;
       const available = batches.flatMap(batch => batch.status === "fulfilled" ? batch.value : []);
       available.sort((a,b) => new Date(b.date).getTime() - new Date(a.date).getTime());
       setHeadlines(available.slice(0, 6));
+      setActiveHeadline(0);
       setFeedError(available.length === 0);
       setLoading(false);
     };
@@ -256,7 +264,7 @@ function CurrentTopicsSection() {
         <div className="live-news-panel">
           <div className="live-news-top"><span><i/> EM ATUALIZAÇÃO</span><small>Fontes externas · títulos e ligações</small></div>
           {loading && <p className="news-state">A procurar as últimas notícias…</p>}
-          {!loading && headlines.length > 0 && <div className="live-headlines">{headlines.map((item,index)=><a className="live-headline" href={item.link} target="_blank" rel="noreferrer" key={item.link}><span className="headline-index">{String(index+1).padStart(2,"0")}</span><span><small>{item.category} · {item.source}</small><b>{item.title}</b><em>{item.date ? new Date(item.date).toLocaleDateString("pt-PT") : "Ver publicação"} <ArrowUpRight size={13}/></em></span></a>)}</div>}
+          {!loading && headlines.length > 0 && <div className="news-featured-wrap"><a className="news-featured" href={headlines[activeHeadline]?.link} target="_blank" rel="noreferrer">{headlines[activeHeadline]?.image ? <img src={headlines[activeHeadline].image} alt="" loading="lazy"/> : <div className="news-featured-placeholder"><span>ME FAÇA<br/>ENTENDER</span><b>O mundo em contexto</b></div>}<span className="news-featured-copy"><small>{headlines[activeHeadline]?.category} · {headlines[activeHeadline]?.source}</small><b>{headlines[activeHeadline]?.title}</b><em>Ler na fonte original <ArrowUpRight size={14}/></em></span></a><div className="news-featured-controls"><span>{String(activeHeadline+1).padStart(2,"0")} / {String(headlines.length).padStart(2,"0")}</span><div><button type="button" aria-label="Notícia anterior" onClick={()=>setActiveHeadline(index=>(index-1+headlines.length)%headlines.length)}>←</button><button type="button" aria-label="Notícia seguinte" onClick={()=>setActiveHeadline(index=>(index+1)%headlines.length)}>→</button></div></div></div>}
           {!loading && feedError && <div className="news-fallback"><b>As notícias não carregaram desta vez.</b><p>As perguntas e os temas de debate continuam disponíveis. Podes consultar as fontes diretamente.</p><a href="https://www.bbc.com/portuguese" target="_blank" rel="noreferrer">BBC Brasil <ArrowUpRight size={13}/></a></div>}
           <small className="news-credit">Os títulos pertencem aos respetivos órgãos de comunicação. O Me Faça Entender apresenta apenas chamadas e ligações para as fontes.</small>
         </div>
