@@ -46,7 +46,7 @@ function Header() {
   const [open, setOpen] = useState(false);
   const { theme, toggleTheme } = useTheme();
   const darkMode = theme === "dark";
-  const links = [["01", "Explorar", "#explorar"], ["02", "Modo Quiz", "/modo-quiz"], ["03", "Vídeos", "#videos"], ["04", "Galeria", "#galeria"], ["05", "Sobre", "#sobre"], ["06", "Dorvan", "#comunidade"]];
+  const links = [["01", "Explorar", "#explorar"], ["02", "Atualidade", "#atualidade"], ["03", "Modo Quiz", "/modo-quiz"], ["03", "Vídeos", "#videos"], ["04", "Galeria", "#galeria"], ["05", "Sobre", "#sobre"], ["06", "Dorvan", "#comunidade"]];
   return <header className="site-header">
     <div className="container header-frame">
       <div className="header-meta"><span>ME FAÇA ENTENDER</span><span>CONHECIMENTO PARA A VIDA REAL</span><span className="header-availability">ABERTO A NOVAS PERGUNTAS <i>✦</i></span></div>
@@ -428,6 +428,7 @@ export default function Index() {
       <main>
         <Hero />
         <ContextSection />
+        <CurrentTopicsSection />
         <CategorySection />
         <FeaturedArticles articles={articles} />
         <SearchSection articles={articles} />
