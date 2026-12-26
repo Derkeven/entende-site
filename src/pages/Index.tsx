@@ -311,7 +311,7 @@ function MediaSection() {
   const [selected,setSelected]=useState<{src:string;title:string;description:string}|null>(null);
   const galleryRef=useRef<HTMLDivElement>(null);
   const [galleryPaused,setGalleryPaused]=useState(false);
-  useEffect(()=>{if(galleryPaused)return;const timer=window.setInterval(()=>{const rail=galleryRef.current;if(!rail)return;const atEnd=rail.scrollLeft+rail.clientWidth>=rail.scrollWidth-24;rail.scrollTo({left:atEnd?0:rail.scrollLeft+300,behavior:"smooth"});},5200);return()=>window.clearInterval(timer);},[galleryPaused]);
+  useEffect(()=>{if(galleryPaused||window.matchMedia("(prefers-reduced-motion: reduce)").matches)return;const timer=window.setInterval(()=>{const rail=galleryRef.current;if(!rail)return;const atEnd=rail.scrollLeft+rail.clientWidth>=rail.scrollWidth-24;rail.scrollTo({left:atEnd?0:rail.scrollLeft+300,behavior:"smooth"});},5200);return()=>window.clearInterval(timer);},[galleryPaused]);
   const gallery=[
     {src:"/images/hero-understanding.png",title:"O prazer de compreender",description:"Ideias complexas ficam mais próximas quando são explicadas com clareza."},
     {src:"/images/about-editorial.png",title:"Pensar com contexto",description:"Uma imagem para lembrar que informação sem contexto pode confundir."},
