@@ -45,7 +45,7 @@ function Header() {
   const [open, setOpen] = useState(false);
   const { theme, toggleTheme } = useTheme();
   const darkMode = theme === "dark";
-  const links = [["01", "Explorar", "#explorar"], ["02", "Modo Quiz", "/modo-quiz"], ["03", "Podcast", "#podcast"], ["04", "Sobre", "#sobre"], ["05", "Contacto", "#contacto"], ["06", "Verdes", "#comunidade"]];
+  const links = [["01", "Explorar", "#explorar"], ["02", "Modo Quiz", "/modo-quiz"], ["03", "Podcast", "#podcast"], ["04", "Sobre", "#sobre"], ["05", "Contacto", "#contacto"], ["06", "Dorvan", "#comunidade"]];
   return <header className="site-header">
     <div className="container header-frame">
       <div className="header-meta"><span>ME FAÇA ENTENDER</span><span>CONHECIMENTO PARA A VIDA REAL</span><span className="header-availability">ABERTO A NOVAS PERGUNTAS <i>✦</i></span></div>
@@ -231,6 +231,16 @@ function FeaturedArticles({ articles }: { articles: Article[] }) {
 function PodcastSection() { return <section id="podcast" className="podcast-section"><div className="container podcast-grid"><div className="podcast-cover"><div className="cover-symbol"><BrandMark compact dark /></div><span>ME FAÇA<br /><strong>ENTENDER</strong></span><div className="cover-mark">?</div></div><div className="podcast-copy"><p className="eyebrow eyebrow--yellow">Em preparação</p><h2>Boas perguntas<br /><em>merecem boas respostas.</em></h2><p>Conversas, explicações e ideias para compreender melhor os assuntos que despertam a nossa curiosidade.</p><div className="coming-soon"><span className="pulse-dot" /> Episódios a caminho <span>—</span> fica atento</div><div className="player-placeholder"><button aria-label="Reprodução indisponível" disabled><Play size={17} fill="currentColor" /></button><span>O reprodutor estará disponível quando existirem episódios.</span></div></div></div></section>; }
 
 
+function MediaSection() {
+  const [liked, setLiked] = useState<string[]>([]);
+  const gallery = [{src:"/images/hero-understanding.png",title:"O prazer de compreender"},{src:"/images/about-editorial.png",title:"Pensar com contexto"},{src:"/images/editorial-collection.png",title:"Conhecimento em imagens"},{src:"/images/hero-banner.png",title:"Perguntas que abrem caminhos"}];
+  const toggleLike = (src:string) => setLiked(current => current.includes(src) ? current.filter(item => item !== src) : [...current,src]);
+  return <section className="media-section"><div className="container"><div className="section-heading"><div><p className="eyebrow">Mais formas de descobrir</p><h2>Ver, ouvir,<br/><em>sentir ideias.</em></h2></div><p className="heading-note">Nem tudo precisa de ser lido. Explora conteúdos visuais, vídeos e animações.</p></div>
+  <div id="videos" className="video-feature"><div className="video-feature-copy"><span className="media-kicker">CANAL DE VÍDEOS</span><h3>Ideias explicadas em movimento.</h3><p>Vídeos, animações e pequenas histórias visuais para aprender sem tornar tudo pesado.</p><a className="button" href="https://www.youtube.com/results?search_query=ciencia+tecnologia+curiosidades+explicadas" target="_blank" rel="noreferrer">Explorar vídeos <Play size={16}/></a></div><a className="video-visual" href="https://www.youtube.com/results?search_query=ciencia+tecnologia+curiosidades+explicadas" target="_blank" rel="noreferrer"><span className="video-play"><Play fill="currentColor" size={26}/></span><span className="video-label">CURIOSIDADE EM MOVIMENTO</span></a></div>
+  <div id="galeria" className="gallery-heading"><div><p className="eyebrow">Galeria visual</p><h3>Um feed de imagens para explorar.</h3></div><span>{gallery.length} imagens</span></div>
+  <div className="visual-gallery">{gallery.map(item => <article className="visual-card" key={item.src}><a href={item.src} target="_blank" rel="noreferrer"><img src={item.src} alt={item.title} loading="lazy"/></a><div className="visual-card-info"><b>{item.title}</b><button type="button" className={liked.includes(item.src) ? "visual-like is-liked" : "visual-like"} onClick={() => toggleLike(item.src)} aria-pressed={liked.includes(item.src)}>♥ <small>{liked.includes(item.src) ? "Gostei" : "Reagir"}</small></button></div></article>)}</div>
+  <p className="gallery-note">As reações são demonstrativas nesta versão; para ficarem guardadas por conta e sincronizadas, precisam da camada de utilizadores.</p></div></section>;
+}
 function CommunitySection() {
   return (
     <section id="comunidade" className="culture-section">
@@ -238,15 +248,15 @@ function CommunitySection() {
         <div>
           <p className="eyebrow">Ideias em movimento</p>
           <h2>O conhecimento<br /><em>continua na conversa.</em></h2>
-          <p className="culture-copy">O Me Faça Entender explica. O Verdes abre espaço para perguntas, opiniões, conversas e ideias partilhadas por uma comunidade.</p>
+          <p className="culture-copy">O Me Faça Entender explica. O Dorvan abre espaço para perguntas, opiniões, conversas e ideias partilhadas por uma comunidade.</p>
           <a
             href={VERDES_URL || "#contacto"}
             className="button"
             target={VERDES_URL ? "_blank" : undefined}
             rel={VERDES_URL ? "noreferrer" : undefined}
-            aria-label="Entrar na comunidade Verdes"
+            aria-label="Entrar na comunidade Dorvan"
           >
-            Entrar no Verdes <ArrowUpRight size={17} />
+            Entrar no Dorvan <ArrowUpRight size={17} />
           </a>
           {!VERDES_URL && <small className="form-note">A ligação será ativada assim que o endereço público da plataforma for configurado.</small>}
         </div>
@@ -299,6 +309,7 @@ export default function Index() {
         <SearchSection articles={articles} />
         <PodcastSection />
         <CultureSection />
+        <MediaSection />
         <CommunitySection />
         <HowSection />
         <AboutSection />
