@@ -17,7 +17,7 @@ function currentPeriod(): TimePeriod { const hour = new Date().getHours(); if (h
 
 const WA = "https://wa.me/5512997645146";
 const FACEBOOK_PAGE = "https://www.facebook.com/profile.php?id=100064152035520";
-const FACEBOOK_CREATOR = "https://www.facebook.com/DerkevenFeliz";
+const FACEBOOK_CREATOR = "https://www.facebook.com/DerkevenFeliz";\nconst YOUTUBE_CHANNEL_URL = ""; // inserir o canal oficial quando o proprietário enviar o link
 // Definir VITE_VERDES_URL no alojamento para ligar o site à plataforma publicada.
 const VERDES_URL = import.meta.env.VITE_VERDES_URL || "";
 
@@ -310,11 +310,29 @@ function HowSection() {
 
 function AboutSection() { return <section id="sobre" className="about-section"><div className="container about-grid"><div className="about-stamp">MFE<br /><span>DESDE<br />AGORA</span></div><div><p className="eyebrow eyebrow--yellow">Sobre a marca</p><h2>Entender muda<br />a forma como vemos<br /><em>o mundo.</em></h2><div className="about-text"><p>Vivemos rodeados de informação, opiniões, notícias, tendências e conceitos que nem sempre são fáceis de compreender.</p><p>A Me Faça Entender nasce com uma missão: transformar essa complexidade em conhecimento acessível.</p><p>Exploramos ideias, explicamos conceitos, investigamos curiosidades e procuramos respostas. Da ciência aos memes, da tecnologia à sociedade, queremos ajudar-te a compreender melhor o mundo em que vives.</p><p>Porque saber é importante. Mas entender faz a diferença.</p><p className="founder">— Derkeven Feliz, fundador</p></div></div></div></section>; }
 
-function QuestionForm() { const [question, setQuestion] = useState(""); const submit = (e: FormEvent) => { e.preventDefault(); if (!question.trim()) return; window.open(`${WA}?text=${encodeURIComponent(`Olá! Gostava que explicassem: ${question}`)}`, "_blank", "noopener,noreferrer"); }; return <section id="participar" className="question-section"><div className="container question-inner"><div><p className="eyebrow">A tua vez</p><h2>O que queres que<br /><em>expliquemos?</em></h2></div><form onSubmit={submit} className="question-form"><label htmlFor="question">Tens uma pergunta que nunca conseguiste esclarecer?</label><div className="input-action"><input id="question" value={question} onChange={(e) => setQuestion(e.target.value)} placeholder="Escreve aqui a tua pergunta..." required /><button className="button" type="submit">Enviar pergunta <ArrowUpRight size={17} /></button></div><small>Abre o WhatsApp com a tua pergunta pronta a enviar.</small></form></div></section>; }
+function QuestionForm({ articles }: { articles: Article[] }) {
+  const [question, setQuestion] = useState("");
+  const [answer, setAnswer] = useState<Article | null>(null);
+  const [searched, setSearched] = useState(false);
+  const [showDetails, setShowDetails] = useState(false);
+  const submit = (e: FormEvent) => {
+    e.preventDefault();
+    const words = question.toLocaleLowerCase("pt").split(/[^\\p{L}\\p{N}]+/u).filter(word => word.length > 2);
+    const ranked = articles.map(article => {
+      const haystack = [article.title, article.description, article.category, ...article.tags, article.intro, ...article.sections.flatMap(section => [section.title, ...section.paragraphs])].join(" ").toLocaleLowerCase("pt");
+      const score = words.reduce((total, word) => total + (haystack.includes(word) ? (article.title.toLocaleLowerCase("pt").includes(word) ? 4 : 1) : 0), 0);
+      return { article, score };
+    }).sort((a,b) => b.score - a.score);
+    setAnswer(ranked[0]?.score ? ranked[0].article : null);
+    setSearched(true);
+    setShowDetails(false);
+  };
+  return <section id="participar" className="question-section"><div className="container question-inner"><div><p className="eyebrow">Pergunta aberta</p><h2>Pergunta.<br /><em>Vamos entender.</em></h2><p className="question-intro">Escreve com as tuas palavras. Procuramos uma explicação dentro dos conteúdos publicados.</p></div><div className="question-form-wrap"><form onSubmit={submit} className="question-form"><label htmlFor="question">O que gostarias de compreender?</label><div className="input-action"><input id="question" value={question} onChange={(e) => {setQuestion(e.target.value);setSearched(false);}} placeholder="Ex.: Como funciona a inteligência artificial?" required /><button className="button" type="submit">Obter resposta <ArrowUpRight size={17} /></button></div><small>A resposta aparece aqui, sem sair do Me Faça Entender.</small></form>{searched && <div className="question-answer" role="status" aria-live="polite">{answer ? <><span className="answer-kicker">EXPLICAÇÃO ENCONTRADA</span><h3>{answer.title}</h3><p>{answer.intro}</p><ul>{answer.takeaway.slice(0,3).map((point,i)=><li key={i}>{point}</li>)}</ul><button className="answer-more" type="button" onClick={()=>setShowDetails(!showDetails)}>{showDetails ? "Ocultar detalhes" : "Ver mais explicação"}</button>{showDetails && answer.sections.map(section=><div className="answer-detail" key={section.title}><b>{section.title}</b>{section.paragraphs.map((paragraph,i)=><p key={i}>{paragraph}</p>)}</div>)}<div className="answer-sources">{answer.sources.map(source=><a href={source.url} key={source.url} target="_blank" rel="noreferrer">{source.label} <ArrowUpRight size={13}/></a>)}<Link to={`/artigo/${answer.slug}`}>Ler artigo completo <ArrowUpRight size={13}/></Link></div><small className="answer-disclaimer">Resposta baseada nos conteúdos publicados. Não é ainda um assistente de IA em tempo real.</small></> : <><span className="answer-kicker">AINDA NÃO TEMOS UMA EXPLICAÇÃO</span><h3>Esta pergunta merece investigação.</h3><p>Não encontrámos um artigo suficientemente relacionado. Vamos guardar a pergunta para orientar novos conteúdos.</p><a className="answer-contact" href={`${WA}?text=${encodeURIComponent(`Olá! Gostava que o Me Faça Entender explicasse: ${question}`)}`} target="_blank" rel="noreferrer">Enviar sugestão à equipa <ArrowUpRight size={14}/></a></>}</div>}</div></div></section>;
+}
 
 function ContactSection() { const [sent, setSent] = useState(false); const submit = (e: FormEvent<HTMLFormElement>) => { e.preventDefault(); const data = new FormData(e.currentTarget); const text = `Olá! Sou ${data.get("name")}.\nContacto: ${data.get("contact") || "Não indicado"}\nAssunto: ${data.get("subject")}\n\n${data.get("message")}`; window.open(`${WA}?text=${encodeURIComponent(text)}`, "_blank", "noopener,noreferrer"); setSent(true); }; return <section id="contacto" className="section contact-section"><div className="container contact-grid"><div><p className="eyebrow">Vamos conversar</p><h2>Uma pergunta<br />de cada vez.</h2><p>Queres falar connosco? Encontra-nos no WhatsApp.</p><a className="whatsapp-link" href={WA} target="_blank" rel="noreferrer">+55 (12) 99764-5146 <ArrowUpRight size={16} /></a></div><form className="contact-form" onSubmit={submit}><label>Nome<input name="name" required placeholder="O teu nome" /></label><label>Contacto <span>(opcional)</span><input name="contact" placeholder="Email ou telefone" /></label><label>Assunto<input name="subject" required placeholder="Sobre o que queres falar?" /></label><label>Mensagem<textarea name="message" required rows={4} placeholder="Escreve a tua mensagem..." /></label><button className="button" type="submit">Enviar mensagem <ArrowUpRight size={17} /></button>{sent && <p className="form-note" role="status">A mensagem foi preparada no WhatsApp. Conclui o envio na aplicação.</p>}</form></div></section>; }
 
-function Footer() { return <footer className="footer"><div className="container"><div className="footer-top"><BrandMark dark /><p>Uma plataforma para transformar<br />informação em compreensão.</p><div className="footer-links"><div><b>Explorar</b><a href="#artigos">Artigos</a><a href="#explorar">Categorias</a><a href="#podcast">Podcast</a></div><div><b>Seguir</b><a href={FACEBOOK_PAGE} target="_blank" rel="noreferrer">Página no Facebook</a><a href={FACEBOOK_CREATOR} target="_blank" rel="noreferrer">Perfil de Derkeven</a><a href={WA} target="_blank" rel="noreferrer">WhatsApp</a></div></div></div><div className="footer-bottom"><span>© {new Date().getFullYear()} Me Faça Entender</span><span>Menos confusão. <strong>Mais compreensão.</strong></span><span>Privacidade · Direitos de autor</span></div></div></footer>; }
+function Footer() { return <footer className="footer"><div className="container"><div className="footer-top"><BrandMark dark /><p>Uma plataforma para transformar<br />informação em compreensão.</p><div className="footer-links"><div><b>Explorar</b><a href="#artigos">Artigos</a><a href="#explorar">Categorias</a><a href="#podcast">Podcast</a></div><div><b>Os nossos canais</b>{YOUTUBE_CHANNEL_URL ? <a href={YOUTUBE_CHANNEL_URL} target="_blank" rel="noreferrer">Canal oficial no YouTube</a> : <span className="footer-channel-pending">YouTube · link por configurar</span>}<a href={FACEBOOK_PAGE} target="_blank" rel="noreferrer">Página no Facebook</a><a href={FACEBOOK_CREATOR} target="_blank" rel="noreferrer">Perfil de Derkeven</a><a href={WA} target="_blank" rel="noreferrer">WhatsApp</a></div></div></div><div className="footer-bottom"><span>© {new Date().getFullYear()} Me Faça Entender</span><span>Menos confusão. <strong>Mais compreensão.</strong></span><span>Privacidade · Direitos de autor</span></div></div></footer>; }
 
 
 export default function Index() {
@@ -336,7 +354,7 @@ export default function Index() {
         <CommunitySection />
         <HowSection />
         <AboutSection />
-        <QuestionForm />
+        <QuestionForm articles={articles} />
         <ContactSection />
         <section className="newsletter">
           <div className="container newsletter-inner">
