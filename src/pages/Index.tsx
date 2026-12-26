@@ -234,6 +234,17 @@ function MediaSection() {
     <p className="gallery-note">As imagens originais foram mantidas. Os gostos desta versão são locais ao navegador; mais tarde serão associados às contas do Dorvan.</p>
   </div>{selected&&<div className="visual-lightbox" role="dialog" aria-modal="true" aria-label={selected.title} onClick={()=>setSelected(null)}><div className="visual-lightbox-panel" onClick={event=>event.stopPropagation()}><button className="visual-lightbox-close" type="button" onClick={()=>setSelected(null)} aria-label="Fechar imagem">×</button><img src={selected.src} alt={selected.title}/><h3>{selected.title}</h3><p>{selected.description}</p></div></div>}</section>;
 }
+function DebatePreview() {
+  const topics=[
+    {question:"Os telemóveis estão a aproximar-nos ou a afastar-nos?",left:"Aproximam",right:"Afastam",tag:"Sociedade"},
+    {question:"Anime deve ser tratado como cinema e arte?",left:"Sim, sem dúvida",right:"Depende da obra",tag:"Entretenimento"},
+    {question:"É melhor comprar um telemóvel caro e durar anos ou trocar por modelos baratos?",left:"Investir num bom",right:"Trocar conforme preciso",tag:"Tecnologia"}
+  ];
+  const [active,setActive]=useState(0);
+  const topic=topics[active];
+  return <section className="debate-preview"><div className="container debate-layout"><div><p className="eyebrow">Uma pergunta para conversar</p><h2>Não fiques só<br/><em>com a tua opinião.</em></h2><p>Pequenos debates para despertar curiosidade. No Dorvan, a conversa continua com outras pessoas.</p><a className="button" href={VERDES_URL||"#contacto"} target={VERDES_URL?"_blank":undefined} rel={VERDES_URL?"noreferrer":undefined}>Continuar no Dorvan <ArrowUpRight size={17}/></a></div><div className="debate-card"><div className="debate-card-top"><span>DEBATE RÁPIDO</span><span>{topic.tag}</span></div><h3>{topic.question}</h3><div className="debate-choices"><button type="button" onClick={()=>setActive((active+1)%topics.length)}><span>01</span>{topic.left}<ArrowUpRight size={15}/></button><button type="button" onClick={()=>setActive((active+1)%topics.length)}><span>02</span>{topic.right}<ArrowUpRight size={15}/></button></div><p>Escolhe um lado para descobrir outra questão. A votação e o debate completo acontecem na comunidade.</p><div className="debate-pagination">{topics.map((item,i)=><button key={item.question} aria-label={`Debate ${i+1}`} aria-current={i===active?"step":undefined} onClick={()=>setActive(i)}/>)}</div></div></div></section>;
+}
+
 function CommunitySection() {
   return (
     <section id="comunidade" className="culture-section">
@@ -316,6 +327,12 @@ function ContactSection() { const [sent, setSent] = useState(false); const submi
 function Footer() { return <footer className="footer"><div className="container"><div className="footer-top"><BrandMark dark /><p>Uma plataforma para transformar<br />informação em compreensão.</p><div className="footer-links"><div><b>Explorar</b><a href="#artigos">Artigos</a><a href="#explorar">Categorias</a><a href="#podcast">Podcast</a></div><div><b>Os nossos canais</b>{YOUTUBE_CHANNEL_URL ? <a href={YOUTUBE_CHANNEL_URL} target="_blank" rel="noreferrer">Canal oficial no YouTube</a> : <span className="footer-channel-pending">YouTube · link por configurar</span>}<a href={FACEBOOK_PAGE} target="_blank" rel="noreferrer">Página no Facebook</a><a href={FACEBOOK_CREATOR} target="_blank" rel="noreferrer">Perfil de Derkeven</a><a href={WA} target="_blank" rel="noreferrer">WhatsApp</a></div></div></div><div className="footer-bottom"><span>© {new Date().getFullYear()} Me Faça Entender</span><span>Menos confusão. <strong>Mais compreensão.</strong></span><span>Privacidade · Direitos de autor</span></div></div></footer>; }
 
 
+function BackToTop() {
+  const [visible,setVisible]=useState(false);
+  useEffect(()=>{const onScroll=()=>setVisible(window.scrollY>520);window.addEventListener("scroll",onScroll,{passive:true});onScroll();return()=>window.removeEventListener("scroll",onScroll);},[]);
+  return visible?<button className="back-to-top" type="button" onClick={()=>window.scrollTo({top:0,behavior:"smooth"})} aria-label="Voltar ao início"><ArrowUpRight size={18}/><span>Topo</span></button>:null;
+}
+
 export default function Index() {
   const { articles } = useSiteArticles();
 
@@ -351,7 +368,7 @@ export default function Index() {
           </div>
         </section>
       </main>
-      <Footer />
+      <Footer />\n      <BackToTop />
     </>
   );
 }
