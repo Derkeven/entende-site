@@ -99,6 +99,21 @@ export const quizGames: QuizGame[] = [
       { id: "pista-ohm", type: "clue", category: "Eletrónica", difficulty: "Iniciante", prompt: "Que unidade estou a descrever?", clues: ["Represento uma grandeza elétrica.", "A minha letra grega é Ω.", "Meço a oposição à passagem da corrente."], options: ["Ohm", "Volt", "Watt", "Hertz"], answer: "Ohm", explanation: "O ohm (Ω) é a unidade de resistência elétrica. A resistência descreve a oposição à passagem da corrente.", extra: "A unidade recebeu o nome do físico Georg Ohm." },
     ]
   },
+  ,
+  {
+    id:"cultura-pop-em-jogo",title:"Cultura pop em jogo",icon:"🎬",description:"Testa o teu olhar sobre cinema, anime e televisão.",category:"Entretenimento",difficulty:"Iniciante",time:"3 min",type:"choice",
+    questions:[
+      {id:"anime-meio",type:"choice",category:"Anime",difficulty:"Iniciante",prompt:"Anime é melhor descrito como…",options:["Um meio de animação japonês com muitos géneros","Um único género de ação","Um formato exclusivo para crianças","Uma categoria de videojogos"],answer:"Um meio de animação japonês com muitos géneros",explanation:"Anime inclui aventura, comédia, romance, ficção científica, drama e muitas outras formas de contar histórias.",extra:"O público e o estilo variam muito de obra para obra."},
+      {id:"spoiler",type:"truefalse",category:"Cinema",difficulty:"Iniciante",prompt:"Uma boa recomendação de filme precisa de revelar o final.",options:["Verdadeiro","Falso"],answer:"Falso",explanation:"Uma recomendação pode explicar o género, o ambiente e o motivo para assistir sem revelar momentos importantes.",extra:"Evitar spoilers ajuda cada pessoa a descobrir a história por si."}
+    ]
+  },
+  {
+    id:"escolhas-tecnologia",title:"Escolhas inteligentes",icon:"📱",description:"Compara telemóveis, fones e hábitos digitais com pensamento crítico.",category:"Tecnologia do dia a dia",difficulty:"Intermédio",time:"4 min",type:"scenario",
+    questions:[
+      {id:"telefone-escolha",type:"scenario",category:"Smartphones",difficulty:"Iniciante",prompt:"Antes de escolher entre iPhone e Android, o que deves comparar?",options:["Só o logótipo da marca","Preço, atualizações, assistência e necessidades reais","Apenas o número de câmaras","O telemóvel que aparece mais em anúncios"],answer:"Preço, atualizações, assistência e necessidades reais",explanation:"A escolha depende do modelo, orçamento, suporte, aplicações e ecossistema que já utilizas.",extra:"Não existe uma marca vencedora para todas as pessoas."},
+      {id:"fones-conforto",type:"choice",category:"Áudio",difficulty:"Intermédio",prompt:"Para quem usa fones durante várias horas, qual é um critério essencial?",options:["Conforto e encaixe","Apenas a cor","O preço mais alto","A embalagem maior"],answer:"Conforto e encaixe",explanation:"Conforto, ajuste e qualidade do microfone podem ser mais importantes do que especificações publicitárias.",extra:"Experimentar o formato ajuda a evitar compras mal escolhidas."}
+    ]
+  }
 ];
 
 export const getQuizGame = (id: string) => quizGames.find((game) => game.id === id);
