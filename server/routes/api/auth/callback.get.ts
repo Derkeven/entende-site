@@ -30,13 +30,12 @@ export default defineHandler(async (event) => {
   const secure = url.protocol === "https:"
   const sessionCookie = "mfe_session=" + session + "; " + cookieOptions(secure)
   const clearState = "mfe_sso_state=; Path=/; HttpOnly; SameSite=Lax; Max-Age=0" + (secure ? "; Secure" : "")
-  return new Response(null, {
-    status: 302,
-    headers: {
+  const responseHeaders = new Headers({
       Location: MAIN_URL + "/",
-      "Set-Cookie": sessionCookie + ", " + clearState,
+      "Set-Cookie": sessionCookie,
       "Cache-Control": "no-store",
       "Referrer-Policy": "no-referrer",
-    },
   })
+  responseHeaders.append("Set-Cookie", clearState)
+  return new Response(null, { status: 302, headers: responseHeaders })
 })
