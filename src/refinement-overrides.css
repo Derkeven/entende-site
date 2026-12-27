@@ -630,3 +630,13 @@ html{scroll-behavior:smooth;scroll-padding-top:92px}
 .news-reader-article .news-reader-kicker{font-size:11px;line-height:1.4}
 .news-reader-article .news-reader-note{font-size:12px;line-height:1.65}
 @media(max-width:700px){.custom-quiz-panel{grid-template-columns:1fr;margin-bottom:34px}.custom-quiz-controls{grid-template-columns:1fr}.custom-quiz-controls label:nth-child(2){grid-column:auto}.custom-quiz-availability{grid-column:auto}}
+
+
+/* Cinematic motion — Me Faça Entender */
+.cinematic-progress{position:fixed;inset:0 auto auto 0;width:100%;height:3px;transform:scaleX(0);transform-origin:left center;background:linear-gradient(90deg,#17202c 0%,#e8bd42 70%,#f6d96f 100%);z-index:9999;pointer-events:none;box-shadow:0 1px 10px rgba(232,189,66,.35)}
+.hero-art,.article-cover,.article-image img{will-change:transform}
+.hero-art{transform-origin:center;transition:box-shadow .7s cubic-bezier(.2,.7,.2,1)}
+.article-card,.category-row,.discussion-topic,.live-headline,.button{transition:transform .35s cubic-bezier(.2,.7,.2,1),box-shadow .35s ease,border-color .35s ease,background-color .35s ease}
+.article-card:hover,.discussion-topic:hover{transform:translateY(-5px)}
+.hero-art:hover{box-shadow:0 34px 85px rgba(16,24,40,.22)}
+@media(prefers-reduced-motion:reduce){.cinematic-progress{display:none}.hero-art,.article-card,.category-row,.discussion-topic,.live-headline,.button{transition:none!important}}
