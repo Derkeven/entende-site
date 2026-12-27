@@ -39,7 +39,7 @@ function Reveal({ children, className = "" }: { children: ReactNode; className?:
       }
     }, { threshold: 0.12 });
     observer.observe(element);
-    return () => observer.disconnect();
+    return () => { observer.disconnect(); document.documentElement.classList.remove("mfe-motion-ready"); };
   }, []);
 
   return <div ref={ref} className={`reveal ${visible ? "reveal--visible" : ""} ${className}`}>{children}</div>;
