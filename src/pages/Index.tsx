@@ -580,6 +580,8 @@ export default function Index() {
   useEffect(() => {
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     const sections = Array.from(document.querySelectorAll("main > section"));
+    document.documentElement.classList.add("mfe-motion-ready");
+    if (!("IntersectionObserver" in window)) { sections.forEach((section) => section.classList.add("mfe-in-view")); return; }
     const observer = new IntersectionObserver((entries) => {
       entries.forEach((entry) => {
         if (!entry.isIntersecting) return;
@@ -588,7 +590,7 @@ export default function Index() {
       });
     }, { threshold: 0.12, rootMargin: "0px 0px -7% 0px" });
     sections.forEach((section) => observer.observe(section));
-    return () => observer.disconnect();
+    return () => { observer.disconnect(); document.documentElement.classList.remove("mfe-motion-ready"); };
   }, []);
 
   return (
