@@ -611,3 +611,22 @@ html{scroll-behavior:smooth;scroll-padding-top:92px}
 .dark-mode .news-reader-tabs button.active{color:#ff8b91;border-color:#e93d47}
 .dark-mode .news-explanation-intro{background:#241416;border-color:#543238}
 @media(max-width:800px){.news-reader-panel--expanded{width:100%;max-height:100dvh;height:100dvh}.news-reader-panel--expanded .news-reader-content{padding:22px 18px}.news-reader-tabs{display:grid;grid-template-columns:1fr 1fr}.news-reader-tabs button{justify-content:center;padding:10px 7px;font-size:9px}.news-source-reader iframe{height:62vh;min-height:420px}.news-quick-list{grid-template-columns:1fr}.news-archive{display:block}.news-archive button{margin-top:10px}}
+
+
+/* Quiz personalizado: seleção explícita do tema antes de iniciar. */
+.custom-quiz-panel{display:grid;grid-template-columns:minmax(220px,.8fr) minmax(280px,1.2fr);gap:clamp(24px,5vw,64px);padding:clamp(22px,4vw,42px);margin:0 0 54px;border:1px solid var(--line);border-radius:18px;background:var(--white)}
+.custom-quiz-copy h2{margin:0 0 14px;font-size:clamp(27px,4vw,42px);line-height:1.08;letter-spacing:-.04em}
+.custom-quiz-copy>p:last-child{max-width:38ch;color:var(--muted);line-height:1.7}
+.custom-quiz-controls{display:grid;grid-template-columns:1fr 1fr;gap:14px;align-content:center}
+.custom-quiz-controls label{display:flex;flex-direction:column;gap:7px;font-size:12px;font-weight:700;color:var(--ink)}
+.custom-quiz-controls label:nth-child(2){grid-column:1/-1}
+.custom-quiz-controls input,.custom-quiz-controls select{width:100%;min-height:46px;padding:11px 13px;border:1px solid var(--line);border-radius:8px;background:var(--paper);color:var(--ink);font:inherit}
+.custom-quiz-availability{grid-column:1/-1;margin:0;color:var(--muted);font-size:12px}
+.custom-quiz-controls .button{justify-self:start}
+.dark-mode .custom-quiz-panel{background:#1b1c24;border-color:#353640}
+.dark-mode .custom-quiz-controls input,.dark-mode .custom-quiz-controls select{background:#111219;border-color:#41414d;color:#f1ece7}
+.news-reader-article{display:grid;gap:17px}
+.news-reader-article p{max-width:72ch;font-size:clamp(16px,1.5vw,18px);line-height:1.85}
+.news-reader-article .news-reader-kicker{font-size:11px;line-height:1.4}
+.news-reader-article .news-reader-note{font-size:12px;line-height:1.65}
+@media(max-width:700px){.custom-quiz-panel{grid-template-columns:1fr;margin-bottom:34px}.custom-quiz-controls{grid-template-columns:1fr}.custom-quiz-controls label:nth-child(2){grid-column:auto}.custom-quiz-availability{grid-column:auto}}
