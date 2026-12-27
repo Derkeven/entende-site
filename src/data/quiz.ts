@@ -58,7 +58,7 @@ export const quizGames: QuizGame[] = [
     ]
   },
   {
-    id: "liga-os-pontos", title: "Liga os pontos", icon: "⟷", description: "Associa conceitos técnicos à sua função ou definição.", category: "Redes informáticas", difficulty: "Intermédio", time: "5 min", type: "match",
+    id: "liga-os-pontos", title: "Liga os pontos", icon: "⟷", description: "Associa conceitos de várias áreas às suas funções e definições.", category: "Várias áreas", difficulty: "Intermédio", time: "8–10 min", type: "match",
     questions: [
       { id: "pares-rede", type: "match", category: "Redes informáticas", difficulty: "Intermédio", prompt: "Associa cada conceito à sua função.", pairs: [{ left: "DNS", right: "Traduz nomes em endereços IP" }, { left: "DHCP", right: "Atribui configurações de rede" }, { left: "Router", right: "Encaminha pacotes entre redes" }, { left: "Switch", right: "Liga dispositivos na mesma rede" }], explanation: "Cada serviço resolve uma parte diferente da comunicação: nomeação, configuração, encaminhamento e ligação local.", extra: "Perceber a função de cada peça ajuda a diagnosticar falhas." },
       { id: "pares-iot", type: "match", category: "IoT", difficulty: "Intermédio", prompt: "Associa o componente àquilo que faz.", pairs: [{ left: "Sensor", right: "Mede uma grandeza" }, { left: "Atuador", right: "Executa uma ação" }, { left: "Microcontrolador", right: "Processa instruções" }, { left: "Broker MQTT", right: "Distribui mensagens" }], explanation: "Um sistema IoT observa o mundo com sensores, decide através de lógica e atua através de componentes controlados.", extra: "Um projeto funcional precisa de ligar estes papéis com clareza." },
