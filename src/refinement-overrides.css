@@ -663,7 +663,7 @@ html{scroll-behavior:smooth;scroll-padding-top:92px}
 @media(prefers-reduced-motion:reduce){.hero-art--cinematic .orbit--one,.hero-art--cinematic .orbit--two{animation:none}.hero-art--cinematic .question-card,.hero-scene-caption{animation:none}}
 
 /* Conta única Fala! + Me Faça Entender */
-.shared-account-nav{display:inline-flex;align-items:center;gap:8px;padding:4px 7px 4px 5px;border:1px solid var(--line);border-radius:999px;background:var(--surface)}
+.shared-account-nav{display:inline-flex;align-items:center;gap:8px;padding:4px 7px 4px 5px;border:1px solid var(--line);border-radius:999px;background:var(--paper)}
 .shared-account-nav>a{display:inline-flex;align-items:center;gap:8px;min-width:0;color:var(--ink);font-size:12px;font-weight:650;text-decoration:none}
 .shared-account-nav>a img,.shared-account-initial{width:28px;height:28px;border-radius:50%;object-fit:cover;display:grid;place-items:center;background:var(--ink);color:#fff;font-size:12px}
 .shared-account-nav>a span:last-child{max-width:100px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
