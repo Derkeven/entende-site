@@ -581,7 +581,7 @@ export default function Index() {
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     const sections = Array.from(document.querySelectorAll("main > section"));
     document.documentElement.classList.add("mfe-motion-ready");
-    if (!("IntersectionObserver" in window)) { sections.forEach((section) => section.classList.add("mfe-in-view")); return; }
+    if (!("IntersectionObserver" in window)) { sections.forEach((section) => section.classList.add("mfe-in-view")); return () => document.documentElement.classList.remove("mfe-motion-ready"); }
     const observer = new IntersectionObserver((entries) => {
       entries.forEach((entry) => {
         if (!entry.isIntersecting) return;
