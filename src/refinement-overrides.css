@@ -705,10 +705,10 @@ html{scroll-behavior:smooth;scroll-padding-top:92px}
 
 
 /* Cinematic page-wide rhythm: sections, reading, discovery, media and community */
-main>section:not(.hero){opacity:0;transform:translate3d(0,24px,0);filter:blur(4px);transition:opacity .85s cubic-bezier(.2,.75,.2,1),transform .85s cubic-bezier(.2,.75,.2,1),filter .85s ease}
-main>section:nth-of-type(3n+2){transform:translate3d(-20px,16px,0)}
-main>section:nth-of-type(3n){transform:translate3d(20px,16px,0)}
-main>section.mfe-in-view{opacity:1;transform:translate3d(0,0,0);filter:blur(0)}
+html.mfe-motion-ready main>section:not(.hero){opacity:0;transform:translate3d(0,24px,0);filter:blur(4px);transition:opacity .85s cubic-bezier(.2,.75,.2,1),transform .85s cubic-bezier(.2,.75,.2,1),filter .85s ease}
+html.mfe-motion-ready main>section:nth-of-type(3n+2){transform:translate3d(-20px,16px,0)}
+html.mfe-motion-ready main>section:nth-of-type(3n){transform:translate3d(20px,16px,0)}
+html.mfe-motion-ready main>section.mfe-in-view{opacity:1;transform:translate3d(0,0,0);filter:blur(0)}
 .section-heading,.current-topics-heading,.discussion-topics-heading,.gallery-heading,.social-heading{position:relative}
 .section-heading h2,.current-topics-heading h2,.discussion-topics-heading h3{animation:mfeHeadingIn .8s cubic-bezier(.2,.75,.2,1) both}
 .search-controls,.search-results,.reference-search .container,.live-news-panel,.daily-question-panel,.discussion-topic-grid,.interest-options,.article-grid,.podcast-grid,.media-section .container,.debate-layout,.culture-inner,.how-grid,.about-grid,.question-inner,.contact-grid{animation:mfeContentIn .75s cubic-bezier(.2,.75,.2,1) both}
@@ -731,5 +731,5 @@ main>section.mfe-in-view{opacity:1;transform:translate3d(0,0,0);filter:blur(0)}
 @keyframes mfeContentIn{from{opacity:0;transform:translateY(16px) scale(.99)}to{opacity:1;transform:translateY(0) scale(1)}}
 @keyframes mfeQuestionPulse{0%,100%{transform:scale(1) rotate(0)}50%{transform:scale(1.08) rotate(5deg)}}
 @keyframes mfeLivePulse{0%,100%{box-shadow:0 0 0 0 rgba(255,70,70,.35)}50%{box-shadow:0 0 0 7px rgba(255,70,70,0)}}
-@media(max-width:700px){main>section:not(.hero){transform:translate3d(0,16px,0);transition-duration:.65s}.search-result:hover,.discussion-topic:hover,.article-card:hover,.visual-card:hover{transform:none;box-shadow:none}}
-@media(prefers-reduced-motion:reduce){main>section:not(.hero){opacity:1;transform:none;filter:none;transition:none}.search-result,.discussion-topic,.article-card,.interest-chip,.visual-card,.podcast-cover{transition:none!important}.daily-question-mark,.live-news-top i{animation:none!important}}
+@media(max-width:700px){html.mfe-motion-ready main>section:not(.hero){transform:translate3d(0,16px,0);transition-duration:.65s}.search-result:hover,.discussion-topic:hover,.article-card:hover,.visual-card:hover{transform:none;box-shadow:none}}
+@media(prefers-reduced-motion:reduce){html.mfe-motion-ready main>section:not(.hero){opacity:1;transform:none;filter:none;transition:none}.search-result,.discussion-topic,.article-card,.interest-chip,.visual-card,.podcast-cover{transition:none!important}.daily-question-mark,.live-news-top i{animation:none!important}}
