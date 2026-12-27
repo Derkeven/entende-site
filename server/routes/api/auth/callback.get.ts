@@ -1,5 +1,5 @@
 import { defineHandler } from "nitro"
-import { cookieOptions, readCookie, signSession, verifySession } from "../../../../utils/shared-account"
+import { cookieOptions, readCookie, signSession, verifySession } from "../../../utils/shared-account"
 
 const MAIN_URL = process.env.NEXT_PUBLIC_MAIN_SITE_URL || "https://me-faca-entender.vercel.app"
 
