@@ -45,8 +45,23 @@ function Reveal({ children, className = "" }: { children: ReactNode; className?:
   return <div ref={ref} className={`reveal ${visible ? "reveal--visible" : ""} ${className}`}>{children}</div>;
 }
 
+type SharedAccount = { id: string; email: string | null; name: string | null; username: string | null; avatarUrl: string | null };
+
 function Header() {
   const [open, setOpen] = useState(false);
+  const [account, setAccount] = useState<SharedAccount | null>(null);
+  useEffect(() => {
+    let active = true;
+    fetch("/api/auth/me", { credentials: "same-origin", cache: "no-store" })
+      .then((response) => response.ok ? response.json() : { user: null })
+      .then((data) => { if (active) setAccount(data.user ?? null); })
+      .catch(() => { if (active) setAccount(null); });
+    return () => { active = false; };
+  }, []);
+  const logout = async () => {
+    await fetch("/api/auth/logout", { method: "POST", credentials: "same-origin" });
+    setAccount(null);
+  };
   const { theme, toggleTheme } = useTheme();
   const darkMode = theme === "dark";
   const links = [["01", "Explorar", "#explorar"], ["02", "Atualidade", "#atualidade"], ["03", "Artigos", "#artigos"], ["04", "Modo Quiz", "/modo-quiz"]];
@@ -58,7 +73,7 @@ function Header() {
           {links.map(([number, label, href]) => <a key={href} href={href} onClick={() => setOpen(false)}><small>{number}</small>{label}</a>)}
           <a className="nav-search" href="#pesquisa" aria-label="Pesquisar conteúdos"><Search size={17} /></a>
           <button className="theme-toggle" type="button" onClick={toggleTheme} aria-pressed={darkMode} aria-label={darkMode ? "Desativar modo escuro" : "Ativar modo escuro"} title={darkMode ? "Desativar modo escuro" : "Ativar modo escuro"}>{darkMode ? <Sun size={16} /> : <Moon size={16} />}</button>
-          <a className="button button--small" href={FALA_URL || "#comunidade"} onClick={() => setOpen(false)}>Entrar no Fala! <ArrowUpRight size={16} /></a>
+          {account ? <div className="shared-account-nav"><a href={account.username ? FALA_URL + "/profile/" + encodeURIComponent(account.username) : FALA_URL} onClick={() => setOpen(false)} title={account.email ?? "Conta ligada ao Fala!"}>{account.avatarUrl ? <img src={account.avatarUrl} alt="" /> : <span className="shared-account-initial">{(account.name || account.username || "U").slice(0, 1).toUpperCase()}</span>}<span>{account.name || account.username || "A minha conta"}</span></a><button type="button" onClick={logout} aria-label="Terminar sessão nesta página">Sair</button></div> : <a className="button button--small" href="/api/auth/login" onClick={() => setOpen(false)}>Entrar na conta <ArrowUpRight size={16} /></a>}<a className="button button--small button--outline" href={FALA_URL} onClick={() => setOpen(false)}>Abrir Fala! <ArrowUpRight size={16} /></a>
         </nav>
         <button className="menu-button" aria-label={open ? "Fechar menu" : "Abrir menu"} aria-expanded={open} onClick={() => setOpen(!open)}>{open ? <X /> : <Menu />}</button>
       </div>
