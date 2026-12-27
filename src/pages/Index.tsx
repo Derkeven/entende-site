@@ -1,5 +1,5 @@
 import { FormEvent, ReactNode, useEffect, useRef, useState } from "react";
-import { ArrowUpRight, ChevronRight, Clock3, Menu, Moon, Play, Search, Sun, X, RefreshCw, Sparkles, Pause } from "lucide-react";
+import { ArrowUpRight, ChevronRight, Clock3, Menu, Moon, Play, Search, Sun, X, RefreshCw, Sparkles, Pause, Share2 } from "lucide-react";
 import { Link } from "react-router-dom";
 import { BrandMark } from "@/components/BrandMark";
 import { useTheme } from "@/components/ThemeProvider";
@@ -198,7 +198,7 @@ function ReferenceSearch() {
 }
 
 
-type LiveHeadline = { title: string; link: string; source: string; date: string; category: string; image?: string; summary: string };
+type LiveHeadline = { title: string; link: string; source: string; date: string; category: string; image?: string; summary: string; articleBody?: string[] };
 const newsFeeds = [
   { source: "BBC Brasil", category: "Mundo", url: "https://feeds.bbci.co.uk/portuguese/rss.xml" },
   { source: "BBC Tecnologia", category: "Tecnologia", url: "https://feeds.bbci.co.uk/news/technology/rss.xml" },
@@ -246,6 +246,9 @@ function CurrentTopicsSection() {
           const rawContent = encodedContent || description;
           const contentDocument = new DOMParser().parseFromString(rawContent, "text/html");
           const summary = (contentDocument.body.textContent || "").replace(/\s+/g, " ").trim();
+          const articleBody = Array.from(contentDocument.querySelectorAll("p"))
+            .map(paragraph => (paragraph.textContent || "").replace(/\s+/g, " ").trim())
+            .filter(paragraph => paragraph.length > 35);
           const descriptionImage = description.match(/<img[^>]+src="([^"]+)"/i)?.[1];
           return {
             title: item.querySelector("title")?.textContent?.trim() || "",
@@ -335,11 +338,15 @@ function CurrentTopicsSection() {
               <button type="button" role="tab" aria-selected={readerTab==="explain"} className={readerTab==="explain"?"active":""} onClick={()=>setReaderTab("explain")}>Explicar de outra forma</button>
               <button type="button" role="tab" aria-selected={readerTab==="source"} className={readerTab==="source"?"active":""} onClick={()=>setReaderTab("source")}>Artigo original completo</button>
             </div>
-            {readerTab==="explain" ? <div className="news-explanation">
+            {readerTab==="explain" ? <><div className="news-reader-article">
+              <p className="news-reader-kicker">Texto disponibilizado pela fonte</p>
+              {selected.articleBody?.length ? selected.articleBody.map((paragraph,index)=><p key={index}>{paragraph}</p>) : <p>{selected.summary || "Esta fonte não disponibilizou o corpo da notícia no feed. Consulta a publicação original para ler a reportagem completa."}</p>}
+              <small className="news-reader-note">O leitor apresenta o conteúdo que a publicação disponibiliza no seu feed. Quando a fonte fornece apenas um excerto, não inventamos nem reconstruímos o restante artigo.</small>
+            </div><div className="news-explanation">
               <div className="news-explanation-intro"><Sparkles size={17}/><span><b>Vamos por partes.</b><small>Uma leitura clara para perceber o assunto e pensar criticamente.</small></span></div>
               {explainHeadline(selected).map((part,index)=><section key={part.title}><span>0{index+1}</span><div><h3>{part.title}</h3><p>{part.body}</p></div></section>)}
               <p className="news-reader-note">Nota: esta explicação usa apenas o texto que a fonte disponibilizou no feed. Não inventa parágrafos em falta nem substitui a reportagem completa.</p>
-            </div> : <div className="news-source-reader">
+            </div></> : <div className="news-source-reader">
               <div className="news-source-toolbar"><span>Fonte original · {selected.source}</span><a href={selected.link} target="_blank" rel="noreferrer">Abrir fora do leitor <ArrowUpRight size={14}/></a></div>
               <iframe src={selected.link} title={`Artigo original: ${selected.title}`} loading="lazy" referrerPolicy="strict-origin-when-cross-origin" />
               <p>Se a publicação bloquear a incorporação, usa “Abrir fora do leitor”. O site de origem controla a apresentação e os direitos do artigo.</p>
