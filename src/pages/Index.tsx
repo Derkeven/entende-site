@@ -23,7 +23,7 @@ const FACEBOOK_PAGE = "https://www.facebook.com/share/1JRKkxGoLm/?mibextid=wwXIf
 const FACEBOOK_CREATOR = "https://www.facebook.com/DerkevenFeliz";
 const YOUTUBE_CHANNEL_URL = "https://www.youtube.com/@Mefa%C3%A7amentender";
 // O endereço antigo continua aceite para não quebrar a configuração já publicada.
-const FALA_URL = import.meta.env.VITE_FALA_URL || import.meta.env.VITE_DORVAN_URL || import.meta.env.VITE_VERDES_URL || "https://dorvan-me-facam.vercel.app";
+const FALA_URL = import.meta.env.VITE_FALA_URL || import.meta.env.VITE_DORVAN_URL || import.meta.env.VITE_VERDES_URL || "https://fala-me-facam.vercel.app";
 
 function Reveal({ children, className = "" }: { children: ReactNode; className?: string }) {
   const ref = useRef<HTMLDivElement>(null);
@@ -66,6 +66,13 @@ function Header() {
   </header>;
 }
 
+const HERO_SLIDES = [
+  { tag: "PERGUNTAR", title: "Tudo começa com uma pergunta.", note: "A curiosidade abre a primeira porta." },
+  { tag: "EXPLORAR", title: "Segue as pistas. Liga as ideias.", note: "Descobre o que está por trás do óbvio." },
+  { tag: "COMPREENDER", title: "Vê o mundo por outro ângulo.", note: "Uma explicação pode mudar uma perspetiva." },
+  { tag: "PARTILHAR", title: "O conhecimento cresce quando circula.", note: "Aprende. Debate. Continua a descobrir." },
+];
+
 function Hero() {
   const getBannerPeriod = () => {
     const hour = new Date().getHours();
@@ -75,13 +82,45 @@ function Hero() {
     return "night";
   };
   const [bannerPeriod, setBannerPeriod] = useState(getBannerPeriod);
-
+  const [slide, setSlide] = useState(0);
+  const [paused, setPaused] = useState(false);
   useEffect(() => {
     const timer = window.setInterval(() => setBannerPeriod(getBannerPeriod()), 60000);
     return () => window.clearInterval(timer);
   }, []);
-
-  return <section id="inicio" className="hero"><div className="container hero-grid"><div className="hero-copy"><p className="eyebrow">Uma plataforma para mentes curiosas <span>●</span></p><h1>O mundo é complexo.<br /><em>Entender</em> não precisa de ser.</h1><p className="hero-lede">Da ciência aos memes, das grandes ideias às pequenas curiosidades, explicamos o que precisas de saber de uma forma simples, interessante e sem complicações.</p><div className="hero-actions"><a className="button" href="#explorar">Começar a explorar <ArrowUpRight size={18} /></a><a className="button button--quiz" href="/modo-quiz">🎮 Modo Quiz</a></div></div><div className={`hero-art hero-art--${bannerPeriod}`} aria-label={`Composição visual sobre perguntas e descoberta, ambiente de ${bannerPeriod}`}><div className="orbit orbit--one" /><div className="orbit orbit--two" /><div className="question-card">?<small>uma boa pergunta<br />abre uma porta</small></div><div className="art-note art-note--top">IDEIA <span>↗</span></div><div className="art-note art-note--bottom">PENSAR<br /><strong>→</strong> ENTENDER</div><div className="sun-dot" /></div></div><div className="container hero-foot"><span>Explorar é o primeiro passo</span><span className="line" /><span>01 / 04</span></div></section>;
+  useEffect(() => {
+    if (paused || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const timer = window.setInterval(() => setSlide((value) => (value + 1) % HERO_SLIDES.length), 5200);
+    return () => window.clearInterval(timer);
+  }, [paused]);
+  const active = HERO_SLIDES[slide];
+  return <section id="inicio" className="hero">
+    <div className="container hero-grid">
+      <div className="hero-copy">
+        <p className="eyebrow">Uma plataforma para mentes curiosas <span>●</span></p>
+        <h1>O mundo é complexo.<br /><em>Entender</em> não precisa de ser.</h1>
+        <p className="hero-lede">Da ciência aos memes, das grandes ideias às pequenas curiosidades, explicamos o que precisas de saber de uma forma simples, interessante e sem complicações.</p>
+        <div className="hero-actions"><a className="button" href="#explorar">Começar a explorar <ArrowUpRight size={18} /></a><a className="button button--quiz" href="/modo-quiz">🎮 Modo Quiz</a></div>
+      </div>
+      <div className={`hero-art hero-art--${bannerPeriod} hero-art--cinematic`} aria-label="Sequência visual de descoberta e aprendizagem" onMouseEnter={() => setPaused(true)} onMouseLeave={() => setPaused(false)}>
+        <div className="orbit orbit--one" /><div className="orbit orbit--two" />
+        <div className="question-card" key={slide}><span>{slide + 1}</span><small>uma boa pergunta<br />abre uma porta</small></div>
+        <div className="art-note art-note--top">IDEIA <span>↗</span></div>
+        <div className="art-note art-note--bottom">PENSAR<br /><strong>→</strong> ENTENDER</div>
+        <div className="sun-dot" />
+        <div className="hero-scene-caption" key={`caption-${slide}`} aria-live="polite">
+          <span>{active.tag}</span><b>{active.title}</b><small>{active.note}</small>
+        </div>
+        <div className="hero-scene-controls">
+          <button type="button" onClick={() => setSlide((slide + HERO_SLIDES.length - 1) % HERO_SLIDES.length)} aria-label="Cena anterior">‹</button>
+          {HERO_SLIDES.map((item, i) => <button key={item.tag} type="button" aria-label={`Ir para cena ${i + 1}`} aria-pressed={slide === i} onClick={() => setSlide(i)} className={slide === i ? "is-active" : ""} />)}
+          <button type="button" onClick={() => setPaused((value) => !value)} aria-label={paused ? "Retomar animação" : "Pausar animação"}>{paused ? "▶" : "Ⅱ"}</button>
+          <button type="button" onClick={() => setSlide((slide + 1) % HERO_SLIDES.length)} aria-label="Próxima cena">›</button>
+        </div>
+      </div>
+    </div>
+    <div className="container hero-foot"><span>Explorar é o primeiro passo</span><span className="line" /><span>{String(slide + 1).padStart(2,"0")} / 04</span></div>
+  </section>;
 }
 
 function ContextSection() {

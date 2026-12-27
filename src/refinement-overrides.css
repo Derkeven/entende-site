@@ -640,3 +640,24 @@ html{scroll-behavior:smooth;scroll-padding-top:92px}
 .article-card:hover,.discussion-topic:hover{transform:translateY(-5px)}
 .hero-art:hover{box-shadow:0 34px 85px rgba(16,24,40,.22)}
 @media(prefers-reduced-motion:reduce){.cinematic-progress{display:none}.hero-art,.article-card,.category-row,.discussion-topic,.live-headline,.button{transition:none!important}}
+
+.hero-art--cinematic{isolation:isolate;min-height:430px;perspective:1000px}
+.hero-art--cinematic .orbit--one{animation:orbitDrift 18s linear infinite}
+.hero-art--cinematic .orbit--two{animation:orbitDrift 24s linear infinite reverse}
+.hero-art--cinematic .question-card{animation:questionEntrance .85s cubic-bezier(.16,.8,.22,1) both;transition:transform .6s}
+.hero-art--cinematic .question-card>span{font:600 82px 'Space Grotesk';line-height:1}
+.hero-scene-caption{position:absolute;left:28px;right:28px;bottom:86px;display:grid;gap:7px;color:#fff;animation:sceneCaptionIn .7s cubic-bezier(.16,.8,.22,1) both}
+.hero-scene-caption span{font:10px 'DM Mono';letter-spacing:.2em;color:var(--yellow)}
+.hero-scene-caption b{max-width:360px;font-size:clamp(19px,2.6vw,29px);line-height:1.05;letter-spacing:-.04em}
+.hero-scene-caption small{color:#c2cad4;font-size:12px}
+.hero-scene-controls{position:absolute;left:25px;right:25px;bottom:22px;display:flex;align-items:center;gap:9px;z-index:4}
+.hero-scene-controls button{border:1px solid rgba(255,255,255,.3);background:rgba(12,22,40,.45);color:#fff;border-radius:999px;min-width:28px;height:28px;display:grid;place-items:center;font-size:12px;backdrop-filter:blur(8px)}
+.hero-scene-controls button[aria-pressed=true]{background:var(--yellow);border-color:var(--yellow);color:var(--ink)}
+.hero-scene-controls button[aria-label^="Ir para cena"]{width:24px;min-width:24px;height:4px;padding:0;border:0;background:rgba(255,255,255,.35)}
+.hero-scene-controls button[aria-label^="Ir para cena"][aria-pressed=true]{background:var(--yellow)}
+.hero-scene-controls button:first-child{margin-left:auto}
+@keyframes orbitDrift{from{transform:rotate(-26deg) translateX(0)}50%{transform:rotate(-8deg) translateX(12px)}to{transform:rotate(-26deg) translateX(0)}}
+@keyframes questionEntrance{from{opacity:0;transform:translateX(-50%) translateY(28px) rotateY(-22deg) scale(.78);filter:blur(9px)}to{opacity:1;transform:translateX(-50%) translateY(0) rotateY(0) scale(1);filter:blur(0)}}
+@keyframes sceneCaptionIn{from{opacity:0;transform:translateY(18px);filter:blur(7px)}to{opacity:1;transform:translateY(0);filter:blur(0)}}
+@media(max-width:700px){.hero-art--cinematic{min-height:390px}.hero-scene-caption{left:20px;right:20px;bottom:80px}.hero-scene-caption b{font-size:22px}}
+@media(prefers-reduced-motion:reduce){.hero-art--cinematic .orbit--one,.hero-art--cinematic .orbit--two{animation:none}.hero-art--cinematic .question-card,.hero-scene-caption{animation:none}}
