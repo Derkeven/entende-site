@@ -791,3 +791,10 @@ html.mfe-motion-ready main>section.mfe-in-view{opacity:1;transform:translate3d(0
 .mfe-account-label{max-width:150px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--ink);font-size:11px;font-weight:700}
 .mfe-account-logout{border:1px solid var(--line);background:transparent;color:var(--ink);cursor:pointer}
 @media(max-width:850px){.mfe-account-label{max-width:none}.desktop-nav.mobile-open .mfe-account-login,.desktop-nav.mobile-open .mfe-account-logout{justify-content:center}}
+
+.reference-result-wrap{min-width:0}
+.reference-result-wrap .reference-result{width:100%;border:0;background:transparent;color:inherit;font:inherit;text-align:left;cursor:pointer}
+.reference-result[aria-expanded="true"]{border-color:var(--accent)}
+.reference-expanded{margin-top:-1px;padding:15px 18px;border:1px solid var(--line);border-top:0;border-radius:0 0 14px 14px;background:var(--soft)}
+.reference-expanded p{margin:0;color:var(--ink);font-size:13px;line-height:1.8;white-space:pre-wrap}
+.reference-expanded small{display:block;margin-top:12px;color:var(--muted);font:10px 'DM Mono',monospace}
