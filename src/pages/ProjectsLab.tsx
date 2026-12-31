@@ -22,7 +22,8 @@ export default function ProjectsLab(){
  const [area,setArea]=useState<Area>("Todos");
  const [query,setQuery]=useState("");
  const [selected,setSelected]=useState<Project|null>(null);
- const [tasks,setTasks]=useState<Task[]>(()=>read("mfe-lab-tasks",initialTasks));\n const [projectTasks,setProjectTasks]=useState<Task[]>([]);
+ const [tasks,setTasks]=useState<Task[]>(()=>read("mfe-lab-tasks",initialTasks));
+ const [projectTasks,setProjectTasks]=useState<Task[]>([]);
  const [newTask,setNewTask]=useState("");
  const [completed,setCompleted]=useState<string[]>(()=>read("mfe-lab-completed-"+new Date().toISOString().slice(0,10),[]));
  const [habits,setHabits]=useState<string[]>(()=>read("mfe-lab-habits",[]));
