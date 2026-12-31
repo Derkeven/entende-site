@@ -53,6 +53,7 @@ function cleanText(value: string): string {
   return value
     .replace(/\r/g, "")
     .replace(/```[\s\S]*?```/g, "")
+    .replace(/^\*\*(.*?)\*\*$/gm, "## $1")
     .replace(/\*\*(.*?)\*\*/g, "$1")
     .replace(/\*(.*?)\*/g, "$1")
     .replace(/`([^`]+)`/g, "$1")
