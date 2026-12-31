@@ -251,6 +251,7 @@ function ReferenceSearch() {
 
 type LiveHeadline = { title: string; link: string; source: string; date: string; category: string; image?: string; summary: string; articleBody?: string[] };
 type GeneratedEditorial = {
+  title: string;
   lead: string;
   sections: { title: string; paragraphs: string[] }[];
   keyPoints: string[];
@@ -355,6 +356,18 @@ function CurrentTopicsSection() {
       const rank = (value: string) => { let hash = 2166136261; for (const char of visitorSeed + value) hash = Math.imul(hash ^ char.charCodeAt(0), 16777619); return hash >>> 0; };
       unique.sort((a,b) => rank(a.link) - rank(b.link));
       setHeadlines(unique);
+      if (unique.length) {
+        fetch(`${EDITORIAL_API}/translate-headlines`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          credentials: "omit",
+          body: JSON.stringify({ headlines: unique.slice(0, 30).map(item => ({ id: item.link, title: item.title })) })
+        }).then(async response => response.ok ? response.json() : null).then(data => {
+          if (!active || !Array.isArray(data?.headlines)) return;
+          const translations = new Map<string, string>(data.headlines.map((item: {id:string;title:string}) => [item.id, item.title]));
+          setHeadlines(current => current.map(item => ({ ...item, title: translations.get(item.link) || item.title })));
+        }).catch(() => undefined);
+      }
       setActiveHeadline(unique.length ? rank("featured") % Math.min(unique.length, 8) : 0);
       setFeedError(available.length === 0);
       setLoading(false);
@@ -442,7 +455,7 @@ function CurrentTopicsSection() {
         <article className="news-reader-panel news-reader-panel--expanded" onClick={event => event.stopPropagation()}>
           <header className="news-reader-header"><span>ME FAÇA ENTENDER <i>·</i> LEITURA DE ATUALIDADE</span><button type="button" onClick={() => setReaderOpen(false)} aria-label="Fechar leitura">×</button></header>
           <div className="news-reader-content">
-            <p className="news-reader-kicker">{selected.category} · {selected.source}</p><h2>{selected.title}</h2>
+            <p className="news-reader-kicker">{selected.category} · {selected.source}</p><h2>{editorial?.title || selected.title}</h2>
             <p className="news-reader-date">{selected.date ? new Date(selected.date).toLocaleDateString("pt-PT", { dateStyle: "long" }) : "Atualidade"}</p>
             {selected.image && <img className="news-reader-image" src={selected.image} alt={selected.title} onError={event => { event.currentTarget.style.display = "none"; }} />}
             <div className="news-reader-actions">
