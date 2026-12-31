@@ -238,6 +238,15 @@ function ReferenceSearch() {
 
 
 type LiveHeadline = { title: string; link: string; source: string; date: string; category: string; image?: string; summary: string; articleBody?: string[] };
+type GeneratedEditorial = {
+  lead: string;
+  sections: { title: string; paragraphs: string[] }[];
+  keyPoints: string[];
+  whatToWatch: string;
+  questions: string[];
+  note: string;
+};
+const EDITORIAL_API = "https://mfe-editorial.derielhamiltonsousafelix.workers.dev";
 const newsFeeds = [
   { source: "BBC News", category: "Mundo", url: "https://feeds.bbci.co.uk/portuguese/rss.xml" },
   { source: "Deutsche Welle", category: "Mundo", url: "https://news.google.com/rss/search?q=site%3Adw.com%20not%C3%ADcias&hl=pt-PT&gl=PT&ceid=PT%3Apt-150" },
@@ -264,6 +273,10 @@ const discussionPrompts = [
 
 function CurrentTopicsSection() {
   const [readerOpen, setReaderOpen] = useState(false);
+  const [editorial, setEditorial] = useState<GeneratedEditorial | null>(null);
+  const [editorialLoading, setEditorialLoading] = useState(false);
+  const [editorialError, setEditorialError] = useState("");
+  const [editorialRetry, setEditorialRetry] = useState(0);
   const [headlines, setHeadlines] = useState<LiveHeadline[]>([]);
   const [loading, setLoading] = useState(true);
   const [feedError, setFeedError] = useState(false);
@@ -340,6 +353,39 @@ function CurrentTopicsSection() {
   }, []);
 
   useEffect(() => {
+    if (!readerOpen || !selected) return;
+    const controller = new AbortController();
+    setEditorial(null);
+    setEditorialError("");
+    setEditorialLoading(true);
+    fetch(`${EDITORIAL_API}/explain`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      credentials: "omit",
+      signal: controller.signal,
+      body: JSON.stringify({
+        title: selected.title,
+        source: selected.source,
+        category: selected.category,
+        date: selected.date,
+        summary: selected.summary,
+        articleBody: selected.articleBody || []
+      })
+    }).then(async response => {
+      const data = await response.json();
+      if (!response.ok || !data.editorial) throw new Error(data.error || "Não foi possível preparar a leitura.");
+      return data.editorial as GeneratedEditorial;
+    }).then(data => {
+      if (!controller.signal.aborted) setEditorial(data);
+    }).catch(error => {
+      if (!controller.signal.aborted) setEditorialError(error instanceof Error ? error.message : "Não foi possível preparar a leitura.");
+    }).finally(() => {
+      if (!controller.signal.aborted) setEditorialLoading(false);
+    });
+    return () => controller.abort();
+  }, [readerOpen, selected?.link, editorialRetry]);
+
+  useEffect(() => {
     if (!readerOpen) return;
     const previousOverflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";
@@ -351,15 +397,7 @@ function CurrentTopicsSection() {
     };
   }, [readerOpen]);
 
-  const explainHeadline = (item: LiveHeadline) => {
-    const text = item.summary || "O feed desta publicação não trouxe um resumo textual suficiente. Mantemos o título e a identificação da fonte, mas não inventamos factos que não conseguimos confirmar.";
-    return [
-      { title: "O que sabemos até agora", body: text },
-      { title: "O contexto por trás da notícia", body: "Para compreender este acontecimento, importa identificar os intervenientes, o local, o momento e os antecedentes. Distingue os factos descritos pela fonte das interpretações e das previsões que possam surgir em torno do tema." },
-      { title: "O que pode mudar", body: "As consequências dependem do desenvolvimento dos acontecimentos e das decisões das pessoas e instituições envolvidas. Acompanha atualizações independentes antes de tirar conclusões definitivas." },
-      { title: "O que ainda precisa de confirmação", body: "Procura dados verificáveis, declarações completas e confirmação por outras redações. Quando uma informação não está no material recebido, assinalamos essa ausência em vez de preencher lacunas com suposições." },
-    ];
-  };
+
 
   return <section className="current-topics-section" id="atualidade">
     <div className="container">
@@ -400,13 +438,16 @@ function CurrentTopicsSection() {
               <button type="button" onClick={async()=>{try{if(navigator.share)await navigator.share({title:selected.title,url:window.location.href});else await navigator.clipboard.writeText(window.location.href);}catch{/* Partilha cancelada. */}}}><Share2 size={15}/> Partilhar</button>
             </div>
             <div className="news-reader-article">
-              <p className="news-reader-kicker">Informação recebida da publicação</p>
-              {selected.articleBody?.length ? selected.articleBody.map((paragraph,index)=><p key={index}>{paragraph}</p>) : <p>{selected.summary || "Não foi disponibilizado texto suficiente no feed para apresentar os detalhes da reportagem. A explicação editorial abaixo separa o que sabemos do que ainda precisa de confirmação."}</p>}
-            </div>
-            <div className="news-explanation">
-              <div className="news-explanation-intro"><Sparkles size={17}/><span><b>Vamos por partes.</b><small>Contexto, consequências e perguntas importantes, explicados aqui.</small></span></div>
-              {explainHeadline(selected).map((part,index)=><section key={part.title}><span>0{index+1}</span><div><h3>{part.title}</h3><p>{part.body}</p></div></section>)}
-              <p className="news-reader-note">Esta é uma explicação editorial do Me Faça Entender. Não acrescentamos nomes, números ou acontecimentos que não estejam sustentados pelo material consultado.</p>
+              {editorialLoading && <div className="news-editorial-loading" aria-live="polite"><span className="news-editorial-spinner"/>A preparar uma explicação completa e contextualizada…</div>}
+              {editorialError && <div className="news-editorial-error" role="alert"><b>Não foi possível preparar esta leitura.</b><p>{editorialError}</p><button type="button" onClick={() => setEditorialRetry(value => value + 1)}>Tentar novamente</button></div>}
+              {editorial && <>
+                <p className="news-editorial-lead">{editorial.lead}</p>
+                {editorial.sections.map((section,index)=><section className="news-editorial-section" key={section.title}><p className="eyebrow">PARTE 0{index+1}</p><h3>{section.title}</h3>{section.paragraphs.map((paragraph,i)=><p key={i}>{paragraph}</p>)}</section>)}
+                <section className="news-editorial-keypoints"><h3>O essencial a reter</h3><ul>{editorial.keyPoints.map((point,i)=><li key={i}>{point}</li>)}</ul></section>
+                <section className="news-editorial-section"><h3>O que acompanhar a seguir</h3><p>{editorial.whatToWatch}</p></section>
+                {editorial.questions.length>0 && <section className="news-editorial-section"><h3>Boas perguntas para continuar a pensar</h3><ul>{editorial.questions.map((question,i)=><li key={i}>{question}</li>)}</ul></section>}
+                <p className="news-reader-note">{editorial.note}</p>
+              </>}
             </div>
             <p className="news-reader-source">Fonte consultada: <strong>{selected.source}</strong>. O conteúdo original pertence ao respetivo editor.</p>
           </div>
