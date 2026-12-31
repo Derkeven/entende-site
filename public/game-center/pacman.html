@@ -687,5 +687,36 @@
 
         game.init();
     </script>
+
+<style>
+#gameCanvas{max-width:min(92vw,100%);height:auto;touch-action:none}
+@media(max-width:760px),(pointer:coarse){
+ html,body{width:100%;min-height:100%;height:auto;overflow-x:hidden}
+ body{padding:10px;align-items:flex-start}
+ .container{width:100%;max-width:100%;gap:12px;flex-direction:column;align-items:center}
+ #gameCanvas{width:min(92vw,560px)!important;height:auto!important;max-height:58vh;object-fit:contain}
+ .info{width:min(92vw,560px);min-width:0!important;max-width:100%;font-size:13px}
+ .stat-box{padding:9px;margin-bottom:8px}
+ .stat-value{font-size:20px}
+ .controls{font-size:11px;line-height:1.6}
+ #mfeTouchControls{display:grid;grid-template-columns:repeat(3,minmax(52px,1fr));gap:8px;width:min(92vw,360px);margin:12px auto 22px;position:relative;z-index:20}
+ #mfeTouchControls button{min-height:54px;border:1px solid #ffffff55;border-radius:14px;background:#ffffff1c;color:inherit;font-size:24px;font-weight:800;touch-action:none;user-select:none;-webkit-user-select:none}
+ #mfeTouchControls button:active{background:#ffffff45;transform:scale(.97)}
+}
+@media(min-width:761px){#mfeTouchControls{display:none}}
+</style>
+<div id="mfeTouchControls" aria-label="Controlos táteis"><button type="button" data-key="ArrowUp" aria-label="Up" >↑</button><button type="button" data-key="ArrowLeft" aria-label="Left" >←</button><button type="button" data-key="ArrowDown" aria-label="Down" >↓</button><button type="button" data-key="ArrowRight" aria-label="Right" >→</button></div>
+<script>
+(()=>{const root=document.getElementById('mfeTouchControls');if(!root)return;let repeat=null;let current=null;
+const send=(type,key)=>document.dispatchEvent(new KeyboardEvent(type,{key,bubbles:true,cancelable:true}));
+const stop=()=>{if(repeat)clearInterval(repeat);repeat=null;if(current){send('keyup',current);current=null}};
+root.querySelectorAll('button').forEach(button=>{
+ const key=button.dataset.key;
+ button.addEventListener('pointerdown',event=>{event.preventDefault();stop();current=key;send('keydown',key);repeat=setInterval(()=>send('keydown',key),110)});
+ ['pointerup','pointercancel','pointerleave','lostpointercapture'].forEach(type=>button.addEventListener(type,stop));
+});
+document.addEventListener('visibilitychange',()=>{if(document.hidden)stop()});
+})();
+</script>
 </body>
 </html>
