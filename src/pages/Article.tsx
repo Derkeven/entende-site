@@ -8,8 +8,8 @@ import { useSiteArticles } from "@/lib/marketing";
 export default function Article() {
   const [shared, setShared] = useState(false);
   const [showSummary, setShowSummary] = useState(false);
-  useEffect(() => { window.scrollTo({ top: 0, behavior: "instant" }); }, [slug]);
   const { slug } = useParams();
+  useEffect(() => { window.scrollTo({ top: 0, behavior: "auto" }); }, [slug]);
   const { articles, isLoading } = useSiteArticles();
 
   const article = articles.find((item) => item.slug === slug);
