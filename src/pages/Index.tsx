@@ -318,7 +318,7 @@ function CurrentTopicsSection() {
     let active = true;
     const load = async () => {
       const batches = await Promise.allSettled(newsFeeds.map(async feed => {
-        const response = await fetch("https://proxy.cors.dev/" + feed.url, { credentials: "omit" });
+        const response = await fetch(`${EDITORIAL_API}/feed?url=${encodeURIComponent(feed.url)}`, { credentials: "omit" });
         if (!response.ok) throw new Error("Feed indisponível");
         const xml = new DOMParser().parseFromString(await response.text(), "application/xml");
         if (xml.querySelector("parsererror")) throw new Error("Feed inválido");
