@@ -384,3 +384,13 @@
  .lab-add-task button{padding:0 11px}.lab-inspiration{padding:17px}
  .game-center-lower-grid{grid-template-columns:1fr}
 }
+
+
+.lab-github-import{margin-top:16px}
+.lab-github-import .lab-add-task{max-width:850px}
+.lab-github-import .lab-add-task button:disabled{opacity:.55;cursor:not-allowed}
+.lab-github-message{padding:10px 12px;border-radius:9px;background:#eef5ee;color:#28633e;font-size:11px;line-height:1.5}
+.lab-task-source{display:block;width:max-content;margin-top:4px;color:#a67531;font-size:10px;text-decoration:none}
+.lab-task-source:hover{text-decoration:underline}
+.dark-mode .lab-github-message{background:#20382d;color:#b6e3c4}
+@media(max-width:680px){.lab-github-import .lab-add-task{flex-direction:column}.lab-github-import .lab-add-task button{min-height:42px;justify-content:center}}
