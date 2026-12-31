@@ -40,8 +40,12 @@ export default function Quiz() {
   const visibleGames = quizGames.filter((game) => (category === "Todas" || game.category === category) && (level === "Todos" || game.difficulty === level));
   const startCustomQuiz = () => {
     if (!customCategory && !customTopic.trim()) { setCustomMessage("Escolhe uma área ou escreve um tema para preparar o quiz."); return; }
-    if (!customPool.length) { setCustomMessage("Ainda não temos perguntas suficientes para esse tema. Experimenta outra área ou expressão."); return; }
-    const selectedQuestions = shuffle(customPool).slice(0, Math.min(Number(customCount), customPool.length));
+    const requestedCount = Number(customCount);
+    if (customPool.length < requestedCount) {
+      setCustomMessage(`Este tema tem ${customPool.length} perguntas disponíveis, mas pediste ${requestedCount}. Escolhe um tema mais amplo ou reduz o número de perguntas.`);
+      return;
+    }
+    const selectedQuestions = shuffle(customPool).slice(0, requestedCount);
     const game: QuizGame = { id: "quiz-personalizado", title: customTopic.trim() || customCategory, icon: "✦", description: "Um quiz preparado a partir do tema que escolheste.", category: customCategory || "Tema personalizado", difficulty: level === "Todos" ? "Intermédio" : level, time: "Personalizado", type: "choice", questions: selectedQuestions };
     setCustomMessage("");
     startGame(game);
