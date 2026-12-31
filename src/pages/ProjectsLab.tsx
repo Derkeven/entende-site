@@ -25,7 +25,9 @@ export default function ProjectsLab(){
  const [tasks,setTasks]=useState<Task[]>(()=>read("mfe-lab-tasks",initialTasks));
  const [projectTasks,setProjectTasks]=useState<Task[]>([]);
  const [newTask,setNewTask]=useState("");
- const [githubUrl,setGithubUrl]=useState("");\n const [githubLoading,setGithubLoading]=useState(false);\n const [githubMessage,setGithubMessage]=useState("");
+ const [githubUrl,setGithubUrl]=useState("");
+ const [githubLoading,setGithubLoading]=useState(false);
+ const [githubMessage,setGithubMessage]=useState("");
  const [completed,setCompleted]=useState<string[]>(()=>read("mfe-lab-completed-"+new Date().toISOString().slice(0,10),[]));
  const [habits,setHabits]=useState<string[]>(()=>read("mfe-lab-habits",[]));
  const [habitInput,setHabitInput]=useState("");
