@@ -331,3 +331,12 @@ em{color:#e63946}
 @keyframes quizAnswerEnter{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
 @media(max-width:520px){.pattern-options{grid-template-columns:repeat(2,minmax(0,1fr))}.pattern-sequence{gap:.35rem}.pattern-sequence span{min-width:40px;height:46px;font-size:1rem}}
 @media(prefers-reduced-motion:reduce){.quiz-cinematic-hero:before,.quiz-cinematic-board,.quiz-cinematic-board .answer-button,.article-summary{animation:none!important}}
+
+
+.chess-board{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));width:min(100%,360px);aspect-ratio:1;margin:1rem auto;border:5px solid #4b3426;border-radius:8px;overflow:hidden;box-shadow:0 18px 45px rgba(0,0,0,.16)}
+.chess-square{display:grid;place-items:center;font-family:serif;font-size:clamp(1.25rem,5vw,2.1rem);line-height:1}
+.chess-light{background:#ead8b7;color:#151515}.chess-dark{background:#806047;color:#fff}
+.chess-options{display:grid;gap:.55rem;max-width:440px;margin:1rem auto}
+.chess-options button{min-height:44px;padding:.65rem .8rem;border:1px solid var(--border);border-radius:12px;background:var(--card);font-weight:650}
+.chess-options button.is-correct{border-color:#16a36a;background:rgba(22,163,106,.12)}
+.chess-options button.is-wrong{border-color:#dc4b4b;background:rgba(220,75,75,.1)}
