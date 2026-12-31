@@ -239,9 +239,15 @@ function ReferenceSearch() {
 
 type LiveHeadline = { title: string; link: string; source: string; date: string; category: string; image?: string; summary: string; articleBody?: string[] };
 const newsFeeds = [
-  { source: "BBC Brasil", category: "Mundo", url: "https://feeds.bbci.co.uk/portuguese/rss.xml" },
+  { source: "BBC Português", category: "Mundo", url: "https://feeds.bbci.co.uk/portuguese/rss.xml" },
   { source: "BBC Tecnologia", category: "Tecnologia", url: "https://feeds.bbci.co.uk/news/technology/rss.xml" },
   { source: "BBC Futebol", category: "Futebol", url: "https://feeds.bbci.co.uk/sport/football/rss.xml" },
+  { source: "Google Notícias · Angola", category: "Angola", url: "https://news.google.com/rss/search?q=Angola&hl=pt-PT&gl=PT&ceid=PT:pt-150" },
+  { source: "Google Notícias · África", category: "África", url: "https://news.google.com/rss/search?q=África&hl=pt-PT&gl=PT&ceid=PT:pt-150" },
+  { source: "Google Notícias · Mundo", category: "Mundo", url: "https://news.google.com/rss/search?q=notícias+internacionais&hl=pt-PT&gl=PT&ceid=PT:pt-150" },
+  { source: "Google Notícias · Ciência", category: "Ciência", url: "https://news.google.com/rss/search?q=ciência+tecnologia&hl=pt-PT&gl=PT&ceid=PT:pt-150" },
+  { source: "Google Notícias · Economia", category: "Economia", url: "https://news.google.com/rss/search?q=economia+mercados&hl=pt-PT&gl=PT&ceid=PT:pt-150" },
+  { source: "Google Notícias · Desporto", category: "Desporto", url: "https://news.google.com/rss/search?q=futebol+desporto&hl=pt-PT&gl=PT&ceid=PT:pt-150" },
 ];
 const discussionPrompts = [
   { category: "Tecnologia", question: "A inteligência artificial deve poder fazer trabalhos escolares pelos alunos?", left: "Sim, como ferramenta", right: "Não, prejudica a aprendizagem" },
@@ -259,11 +265,17 @@ function CurrentTopicsSection() {
   const [loading, setLoading] = useState(true);
   const [feedError, setFeedError] = useState(false);
   const [activeHeadline, setActiveHeadline] = useState(0);
+  const [newsSearch, setNewsSearch] = useState("");
+  const [newsCategory, setNewsCategory] = useState("Todas");
+  const [visibleNewsCount, setVisibleNewsCount] = useState(12);
   const [savedArticles, setSavedArticles] = useState<LiveHeadline[]>(() => {
     try { return JSON.parse(localStorage.getItem("mfe-news-archive") || "[]"); } catch { return []; }
   });
   const daily = discussionPrompts[new Date().getDate() % discussionPrompts.length];
   const selected = headlines[activeHeadline];
+  const newsCategories = ["Todas", ...Array.from(new Set(headlines.map(item => item.category)))];
+  const filteredHeadlines = headlines.filter(item => (newsCategory === "Todas" || item.category === newsCategory) && `${item.title} ${item.summary} ${item.source}`.toLocaleLowerCase("pt").includes(newsSearch.toLocaleLowerCase("pt")));
+  const visibleHeadlines = filteredHeadlines.slice(0, visibleNewsCount);
   const saveArticle = (item: LiveHeadline) => {
     const next = savedArticles.some(saved => saved.link === item.link) ? savedArticles.filter(saved => saved.link !== item.link) : [item, ...savedArticles].slice(0, 30);
     setSavedArticles(next);
@@ -278,7 +290,7 @@ function CurrentTopicsSection() {
         if (!response.ok) throw new Error("Feed indisponível");
         const xml = new DOMParser().parseFromString(await response.text(), "application/xml");
         if (xml.querySelector("parsererror")) throw new Error("Feed inválido");
-        return Array.from(xml.querySelectorAll("item")).slice(0, 5).map(item => {
+        return Array.from(xml.querySelectorAll("item")).slice(0, 18).map(item => {
           const media = item.getElementsByTagNameNS("*", "thumbnail")[0] || item.getElementsByTagNameNS("*", "content")[0];
           const description = item.querySelector("description")?.textContent || "";
           const encodedContent = item.getElementsByTagNameNS("*", "encoded")[0]?.textContent || "";
@@ -297,13 +309,15 @@ function CurrentTopicsSection() {
             category: feed.category,
             image: media?.getAttribute("url") || descriptionImage || undefined,
             summary,
+            articleBody,
           };
         }).filter(item => item.title && item.link);
       }));
       if (!active) return;
       const available = batches.flatMap(batch => batch.status === "fulfilled" ? batch.value : []);
       available.sort((a,b) => new Date(b.date).getTime() - new Date(a.date).getTime());
-      setHeadlines(available.slice(0, 6));
+      const unique = Array.from(new Map(available.map(item => [item.link, item])).values());
+      setHeadlines(unique);
       setActiveHeadline(0);
       setFeedError(available.length === 0);
       setLoading(false);
@@ -394,10 +408,21 @@ function CurrentTopicsSection() {
           </div>
         </article>
       </div>}
+      <section className="news-discovery" aria-label="Explorar todas as notícias">
+        <div className="news-discovery-heading"><div><p className="eyebrow">Arquivo vivo de atualidade</p><h3>Mais notícias. <em>Mais contexto.</em></h3><p>Explora as notícias disponíveis nas fontes ligadas. A lista cresce à medida que chegam novas publicações.</p></div><span className="news-total">{headlines.length} notícias carregadas</span></div>
+        <div className="news-discovery-controls"><label className="news-search-label">Pesquisar notícias<input value={newsSearch} onChange={event=>{setNewsSearch(event.target.value);setVisibleNewsCount(12);}} placeholder="Pesquisar tema, título ou fonte…"/></label><label className="news-category-label">Categoria<select value={newsCategory} onChange={event=>{setNewsCategory(event.target.value);setVisibleNewsCount(12);}}>{newsCategories.map(item=><option key={item}>{item}</option>)}</select></label></div>
+        <div className="news-discovery-grid">{visibleHeadlines.map((item)=> <button className="news-discovery-card" key={item.link} type="button" onClick={()=>{const index=headlines.findIndex(headline=>headline.link===item.link);setActiveHeadline(index);setReaderTab("explain");setReaderOpen(true);}}>
+          {item.image ? <img src={item.image} alt="" loading="lazy"/> : <span className="news-card-art"><b>{item.category}</b><i>✳</i></span>}
+          <span className="news-card-copy"><small>{item.category} · {item.source}</small><b>{item.title}</b><em>{item.date ? new Date(item.date).toLocaleDateString("pt-PT") : "Atualidade"} · Ler e compreender <ArrowUpRight size={13}/></em></span>
+        </button>)}</div>
+        {!loading && !visibleHeadlines.length && <p className="news-state">Não encontrámos notícias com estes filtros. Experimenta outra pesquisa ou categoria.</p>}
+        {visibleNewsCount < filteredHeadlines.length && <button type="button" className="news-load-more" onClick={()=>setVisibleNewsCount(count=>count+12)}>Carregar mais notícias <span>+12</span></button>}
+        <p className="news-disclaimer">As notícias vêm de feeds RSS e pesquisas públicas. A disponibilidade e a quantidade dependem das fontes; os conteúdos originais pertencem aos respetivos editores.</p>
+      </section>
       <div className="discussion-topics"><div className="discussion-topics-heading"><div><p className="eyebrow">Assuntos para explorar</p><h3>Nem tudo é notícia. Tudo pode gerar uma boa pergunta.</h3></div><a href="/modo-quiz" className="text-link">Testar conhecimentos <ArrowUpRight size={15}/></a></div>
         <div className="discussion-topic-grid">{discussionPrompts.map((item,index)=><article className="discussion-topic" key={item.question}><span>{item.category} · 0{index+1}</span><h4>{item.question}</h4><p><b>Perspetiva A:</b> {item.left}</p><p><b>Perspetiva B:</b> {item.right}</p></article>)}</div>
       </div>
-      {savedArticles.length>0 && <div className="news-archive"><div><p className="eyebrow">A tua biblioteca</p><h3>Leituras guardadas</h3><small>{savedArticles.length} guardada(s) neste dispositivo</small></div><div className="news-archive-list">{savedArticles.slice(0,5).map(item=><button key={item.link} type="button" onClick={()=>{setActiveHeadline(Math.max(0,headlines.findIndex(headline=>headline.link===item.link)));setHeadlines(current=>current.some(headline=>headline.link===item.link)?current:[item,...current].slice(0,6));setReaderTab("explain");setReaderOpen(true);}}><span>{item.category} · {item.source}</span><b>{item.title}</b></button>)}</div></div>}
+      {savedArticles.length>0 && <div className="news-archive"><div><p className="eyebrow">A tua biblioteca</p><h3>Leituras guardadas</h3><small>{savedArticles.length} guardada(s) neste dispositivo</small></div><div className="news-archive-list">{savedArticles.slice(0,5).map(item=><button key={item.link} type="button" onClick={()=>{setActiveHeadline(Math.max(0,headlines.findIndex(headline=>headline.link===item.link)));setHeadlines(current=>current.some(headline=>headline.link===item.link)?current:[item,...current]);setReaderTab("explain");setReaderOpen(true);}}><span>{item.category} · {item.source}</span><b>{item.title}</b></button>)}</div></div>}
     </div>
   </section>;
 }
