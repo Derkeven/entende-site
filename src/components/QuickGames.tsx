@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { ArrowDown, ArrowLeft, ArrowRight, ArrowUp, Brain, RotateCcw, Timer, Zap } from "lucide-react";
 
 type MiniGame = "memory" | "reaction" | "2048" | "patterns" | "checkers";
@@ -141,7 +141,7 @@ function Game2048() {
   const won = board.some(row => row.includes(2048));
   return <div className="quick-game-panel">
     <div className="quick-game-status"><span>Maior peça: {Math.max(...board.flat())}</span><span>{won ? "2048 alcançado!" : "Objetivo: 2048"}</span></div>
-    <div className="board-2048">{board.flatMap((row, y) => row.map((value, x) => <div key={`${y}-${x}`} className={`tile-2048 tile-2048--${value || "empty"}`}>{value || ""}</div>))}</div>
+    <div className="board-2048" onTouchStart={event=>{const t=event.touches[0];touchStart.current=[t.clientX,t.clientY]}} onTouchEnd={event=>{if(!touchStart.current)return;const t=event.changedTouches[0];const dx=t.clientX-touchStart.current[0],dy=t.clientY-touchStart.current[1];touchStart.current=null;if(Math.max(Math.abs(dx),Math.abs(dy))<24)return;play(Math.abs(dx)>Math.abs(dy)?(dx>0?"right":"left"):(dy>0?"down":"up"))}}>{board.flatMap((row, y) => row.map((value, x) => <div key={`${y}-${x}`} className={`tile-2048 tile-2048--${value || "empty"}`}>{value || ""}</div>))}</div>
     <div className="board-controls"><button onClick={() => play("left")} aria-label="Mover esquerda"><ArrowLeft/></button><div><button onClick={() => play("up")} aria-label="Mover cima"><ArrowUp/></button><button onClick={() => play("down")} aria-label="Mover baixo"><ArrowDown/></button></div><button onClick={() => play("right")} aria-label="Mover direita"><ArrowRight/></button></div>
     <p className="quick-game-hint">Usa as setas ou os controlos. Junta números iguais para formar valores maiores.</p>
     <button type="button" className="quick-game-reset" onClick={restart}><RotateCcw size={15}/> Novo jogo</button>
