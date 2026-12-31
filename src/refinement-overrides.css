@@ -766,3 +766,24 @@ html.mfe-motion-ready main>section.mfe-in-view{opacity:1;transform:translate3d(0
  .news-rail-card{flex-basis:min(280px,82vw)}
  .news-reader-image{aspect-ratio:4/3;max-height:300px}
 }
+
+
+/* Leitura editorial gerada no próprio Me Faça Entender */
+.news-editorial-loading{display:flex;align-items:center;gap:13px;padding:24px 18px;border:1px solid var(--line);border-radius:14px;background:var(--soft);color:var(--muted);font-size:13px;line-height:1.6}
+.news-editorial-spinner{width:19px;height:19px;flex:0 0 19px;border:2px solid #d9c7a5;border-top-color:#c58e34;border-radius:50%;animation:newsEditorialSpin .8s linear infinite}
+@keyframes newsEditorialSpin{to{transform:rotate(360deg)}}
+.news-editorial-error{padding:18px;border:1px solid #e5b6b6;border-radius:13px;background:#fff6f5;color:#7b3030}
+.news-editorial-error p{margin:7px 0 12px;font-size:12px;line-height:1.6}
+.news-editorial-error button{padding:9px 13px;border-radius:999px;background:#9f343a;color:#fff;font-size:11px;font-weight:700}
+.news-editorial-lead{margin:25px 0;font-size:clamp(19px,2vw,23px);line-height:1.75;font-weight:500;color:var(--ink)}
+.news-editorial-section{margin:28px 0}
+.news-editorial-section>.eyebrow{margin-bottom:8px;color:#b17b2d;font:10px 'DM Mono',monospace;letter-spacing:.12em}
+.news-editorial-section h3,.news-editorial-keypoints h3{margin:0 0 12px;font-size:clamp(20px,2.3vw,26px);letter-spacing:-.035em}
+.news-editorial-section>p:not(.eyebrow){margin:0 0 14px;max-width:74ch;font-size:16px;line-height:1.9;color:var(--ink)}
+.news-editorial-section li,.news-editorial-keypoints li{margin:9px 0;padding-left:4px;color:var(--ink);font-size:14px;line-height:1.75}
+.news-editorial-keypoints{margin:28px 0;padding:22px 24px;border:1px solid var(--line);border-radius:15px;background:var(--soft)}
+.news-editorial-keypoints ul,.news-editorial-section ul{padding-left:20px}
+.dark-mode .news-editorial-loading{background:#172437;border-color:#34445a;color:#c2ccda}
+.dark-mode .news-editorial-error{background:#321d21;border-color:#704047;color:#ffdadd}
+.dark-mode .news-editorial-lead,.dark-mode .news-editorial-section>p:not(.eyebrow),.dark-mode .news-editorial-section li,.dark-mode .news-editorial-keypoints li{color:#edf1f7}
+.dark-mode .news-editorial-keypoints{background:#172437;border-color:#34445a}
