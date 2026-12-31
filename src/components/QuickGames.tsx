@@ -204,7 +204,8 @@ function CheckersGame(){
   <button type="button" className="quick-game-reset" onClick={reset}><RotateCcw size={15}/> Reiniciar partida</button>
  </div>;
 }
-\nexport default function QuickGames() {
+
+export default function QuickGames() {
   const [active, setActive] = useState<MiniGame>("memory");
   const tabs = useMemo(() => [{ id: "memory" as const, label: "Memória", icon: <Brain size={15}/> }, { id: "reaction" as const, label: "Reflexos", icon: <Zap size={15}/> }, { id: "2048" as const, label: "2048", icon: <span>2048</span> }, { id: "patterns" as const, label: "Padrões", icon: <Brain size={15}/> }, { id: "checkers" as const, label: "Damas", icon: <span>♟</span> }], []);
   return <section className="quick-games-section"><div className="container">
