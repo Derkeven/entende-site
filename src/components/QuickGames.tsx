@@ -4,7 +4,8 @@ import { ArrowDown, ArrowLeft, ArrowRight, ArrowUp, Brain, RotateCcw, Timer, Zap
 type MiniGame = "memory" | "reaction" | "2048" | "patterns" | "checkers";
 
 const symbols = ["🧠", "🚀", "🌍", "🎧", "⚽", "💡"];
-const makeDeck = () => [...symbols, ...symbols].map((emoji, index) => ({ id: index, emoji })).sort(() => Math.random() - 0.5);
+function shuffled<T>(items:T[]):T[]{const result=[...items];for(let i=result.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[result[i],result[j]]=[result[j],result[i]];}return result;}
+const makeDeck = () => shuffled([...symbols, ...symbols].map((emoji, index) => ({ id: index, emoji })));
 
 function MemoryGame() {
   const [deck, setDeck] = useState(makeDeck);
