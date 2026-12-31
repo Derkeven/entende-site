@@ -47,8 +47,20 @@ function Reveal({ children, className = "" }: { children: ReactNode; className?:
 
 function Header() {
   const [open, setOpen] = useState(false);
+  const [account, setAccount] = useState<{id:string;email:string|null;name:string|null;username:string|null;avatarUrl:string|null}|null>(null);
   const { theme, toggleTheme } = useTheme();
   const darkMode = theme === "dark";
+  useEffect(() => {
+    let active = true;
+    fetch("/api/auth/me", { credentials: "same-origin" }).then(response => response.json()).then(data => {
+      if (active) setAccount(data.authenticated ? data.user : null);
+    }).catch(() => { if (active) setAccount(null); });
+    return () => { active = false; };
+  }, []);
+  const logout = async () => {
+    await fetch("/api/auth/logout", { method: "POST", credentials: "same-origin" }).catch(() => undefined);
+    setAccount(null);
+  };
   const links = [["01", "Explorar", "#explorar"], ["02", "Atualidade", "#atualidade"], ["03", "Artigos", "#artigos"], ["04", "Modo Quiz", "/modo-quiz"], ["05", "Orientação", "/orientacao"], ["06", "Técnicas", "/tecnicas-de-estudo"], ["07", "Game Center", "/game-center"], ["08", "Laboratório", "/laboratorio"]];
   return <header className="site-header">
     <div className="container header-frame">
@@ -58,6 +70,7 @@ function Header() {
           {links.map(([number, label, href]) => <a key={href} href={href} onClick={() => setOpen(false)}><small>{number}</small>{label}</a>)}
           <a className="nav-search" href="#pesquisa" aria-label="Pesquisar conteúdos"><Search size={17} /></a>
           <button className="theme-toggle" type="button" onClick={toggleTheme} aria-pressed={darkMode} aria-label={darkMode ? "Desativar modo escuro" : "Ativar modo escuro"} title={darkMode ? "Desativar modo escuro" : "Ativar modo escuro"}>{darkMode ? <Sun size={16} /> : <Moon size={16} />}</button>
+          {account ? <><span className="mfe-account-label">{account.name || account.username || "A tua conta"}</span><button className="button button--small mfe-account-logout" type="button" onClick={logout}>Sair</button></> : <a className="button button--small mfe-account-login" href="/api/auth/start" onClick={() => setOpen(false)}>Entrar na minha conta</a>}
           <a className="button button--small" href={FALA_URL || "#comunidade"} onClick={() => setOpen(false)}>Entrar no Fala! <ArrowUpRight size={16} /></a>
         </nav>
         <button className="menu-button" aria-label={open ? "Fechar menu" : "Abrir menu"} aria-expanded={open} onClick={() => setOpen(!open)}>{open ? <X /> : <Menu />}</button>
@@ -65,7 +78,6 @@ function Header() {
     </div>
   </header>;
 }
-
 const HERO_SLIDES = [
   { tag: "PERGUNTAR", title: "Tudo começa com uma pergunta.", note: "A curiosidade abre a primeira porta." },
   { tag: "EXPLORAR", title: "Segue as pistas. Liga as ideias.", note: "Descobre o que está por trás do óbvio." },
