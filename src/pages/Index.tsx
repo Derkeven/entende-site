@@ -354,7 +354,8 @@ function CurrentTopicsSection() {
       const unique = Array.from(new Map(available.map(item => [item.link, item])).values());
       let visitorSeed = readLocalStorage("mfe-news-visitor-seed");
       if (!visitorSeed) { visitorSeed = Math.random().toString(36).slice(2); writeLocalStorage("mfe-news-visitor-seed", visitorSeed); }
-      const rank = (value: string) => { let hash = 2166136261; for (const char of visitorSeed + value) hash = Math.imul(hash ^ char.charCodeAt(0), 16777619); return hash >>> 0; };
+      const dayKey = new Date().toISOString().slice(0, 10);
+      const rank = (value: string) => { let hash = 2166136261; for (const char of visitorSeed + dayKey + value) hash = Math.imul(hash ^ char.charCodeAt(0), 16777619); return hash >>> 0; };
       unique.sort((a,b) => rank(a.link) - rank(b.link));
       setHeadlines(unique);
       if (unique.length) {
