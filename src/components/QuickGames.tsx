@@ -171,7 +171,30 @@ function PatternGame(){
   {chosen&&<button type="button" className="quick-game-reset" onClick={next}>Próximo padrão <ArrowRight size={15}/></button>}
  </div>;
 }
-type DraughtsPiece="r"|"b"|null;
+
+function ChessPuzzle(){
+ const [chosen,setChosen]=useState("");
+ const rows=[
+  ["","","","","","","","♚"],
+  ["","","","","","","",""],
+  ["","","","","♛","","",""],
+  ["","","","","","","",""],
+  ["","","","♘","","","",""],
+  ["","","","","","","",""],
+  ["","","","","","","",""],
+  ["♔","","","","","","",""]
+ ];
+ const answer="Cavalo captura em e6";
+ return <div className="quick-game-panel chess-panel">
+  <div className="quick-game-status"><span>Problema tático 1</span><span>Brancas jogam</span></div>
+  <p className="quick-game-hint">As brancas jogam. Qual é a jogada do cavalo que captura a dama preta?</p>
+  <div className="chess-board" role="img" aria-label="Posição de xadrez: rei branco em a1, cavalo branco em d4, dama preta em e6 e rei preto em h8.">{rows.map((row,r)=>row.map((piece,c)=><div key={r+"-"+c} className={"chess-square "+((r+c)%2?"chess-dark":"chess-light")}>{piece}</div>))}</div>
+  <div className="chess-options">{["Cavalo captura em e6","Cavalo avança para d6","Rei move para b2","Cavalo move para c5"].map(option=><button type="button" key={option} disabled={!!chosen} onClick={()=>setChosen(option)} className={chosen===option?(option===answer?"is-correct":"is-wrong"):""}>{option}</button>)}</div>
+  {chosen&&<p className={chosen===answer?"quick-game-win":"quick-game-hint"}>{chosen===answer?"Muito bem! O cavalo em d4 pode saltar para e6 e capturar a dama.":"Ainda não. Observa os movimentos em L do cavalo: duas casas numa direção e uma perpendicular."}</p>}
+  <button type="button" className="quick-game-reset" onClick={()=>setChosen("")}><RotateCcw size={15}/> Repetir desafio</button>
+ </div>;
+}
+\ntype DraughtsPiece="r"|"b"|null;
 type DraughtsBoard=DraughtsPiece[][];
 const initialDraughts=():DraughtsBoard=>Array.from({length:8},(_,r)=>Array.from({length:8},(_,c)=>((r+c)%2===1&&r<3)?"b":((r+c)%2===1&&r>4)?"r":null));
 function CheckersGame(){
@@ -207,11 +230,11 @@ function CheckersGame(){
 
 export default function QuickGames() {
   const [active, setActive] = useState<MiniGame>("memory");
-  const tabs = useMemo(() => [{ id: "memory" as const, label: "Memória", icon: <Brain size={15}/> }, { id: "reaction" as const, label: "Reflexos", icon: <Zap size={15}/> }, { id: "2048" as const, label: "2048", icon: <span>2048</span> }, { id: "patterns" as const, label: "Padrões", icon: <Brain size={15}/> }, { id: "checkers" as const, label: "Damas", icon: <span>♟</span> }], []);
+  const tabs = useMemo(() => [{ id: "memory" as const, label: "Memória", icon: <Brain size={15}/> }, { id: "reaction" as const, label: "Reflexos", icon: <Zap size={15}/> }, { id: "2048" as const, label: "2048", icon: <span>2048</span> }, { id: "patterns" as const, label: "Padrões", icon: <Brain size={15}/> }, { id: "checkers" as const, label: "Damas", icon: <span>♟</span> }, { id: "chess" as const, label: "Xadrez", icon: <span>♞</span> }], []);
   return <section className="quick-games-section"><div className="container">
     <div className="quick-games-heading"><div><p className="eyebrow">Joga sem sair daqui</p><h2>Pequenos jogos.<br/><em>Grandes desafios.</em></h2></div><p>Jogos rápidos para testar a memória, os reflexos e a capacidade de encontrar padrões. Sem downloads, sem contas e sem complicações.</p></div>
     <div className="quick-games-shell"><div className="quick-games-tabs" role="tablist" aria-label="Escolher mini-jogo">{tabs.map(tab => <button key={tab.id} type="button" role="tab" aria-selected={active === tab.id} className={active === tab.id ? "is-active" : ""} onClick={() => setActive(tab.id)}>{tab.icon}{tab.label}</button>)}</div>
-      {active === "memory" ? <MemoryGame/> : active === "reaction" ? <ReactionGame/> : active === "patterns" ? <PatternGame/> : active === "checkers" ? <CheckersGame/> : <Game2048/>}
+      {active === "memory" ? <MemoryGame/> : active === "reaction" ? <ReactionGame/> : active === "patterns" ? <PatternGame/> : active === "checkers" ? <CheckersGame/> : active === "chess" ? <ChessPuzzle/> : <Game2048/>}
     </div>
   </div></section>;
 }
