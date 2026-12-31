@@ -536,7 +536,7 @@ function QuestionForm({ articles }: { articles: Article[] }) {
   const [showDetails, setShowDetails] = useState(false);
   const [isTyping, setIsTyping] = useState(false);
   const findAnswer = (value: string) => {
-    const words = value.toLocaleLowerCase("pt").split(/[^\\p{L}\\p{N}]+/u).filter(word => word.length > 2);
+    const words = value.toLocaleLowerCase("pt").split(/[^\p{L}\p{N}]+/u).filter(word => word.length > 2);
     if (!words.length) { setAnswer(null); setSearched(false); return; }
     const ranked = articles.map(article => {
       const haystack = [article.title, article.description, article.category, ...article.tags, article.intro, ...article.sections.flatMap(section => [section.title, ...section.paragraphs])].join(" ").toLocaleLowerCase("pt");
