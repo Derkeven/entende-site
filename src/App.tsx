@@ -6,10 +6,11 @@ import { BrowserRouter, Routes, Route } from "react-router-dom";
 import Index from "./pages/Index";
 import Article from "./pages/Article";
 import Quiz from "./pages/Quiz";
+import CareerGuide from "./pages/CareerGuide";
 import NotFound from "./pages/NotFound";
 import { ThemeProvider } from "./components/ThemeProvider";
 
 const queryClient = new QueryClient();
 
-const App = () => <QueryClientProvider client={queryClient}><TooltipProvider><ThemeProvider><Toaster /><Sonner /><BrowserRouter><Routes><Route path="/" element={<Index />} /><Route path="/artigo/:slug" element={<Article />} /><Route path="/modo-quiz" element={<Quiz />} /><Route path="*" element={<NotFound />} /></Routes></BrowserRouter></ThemeProvider></TooltipProvider></QueryClientProvider>;
+const App = () => <QueryClientProvider client={queryClient}><TooltipProvider><ThemeProvider><Toaster /><Sonner /><BrowserRouter><Routes><Route path="/" element={<Index />} /><Route path="/artigo/:slug" element={<Article />} /><Route path="/modo-quiz" element={<Quiz />} /><Route path="/orientacao" element={<CareerGuide />} /><Route path="*" element={<NotFound />} /></Routes></BrowserRouter></ThemeProvider></TooltipProvider></QueryClientProvider>;
 export default App;
