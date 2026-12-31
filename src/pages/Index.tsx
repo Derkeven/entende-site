@@ -49,7 +49,7 @@ function Header() {
   const [open, setOpen] = useState(false);
   const { theme, toggleTheme } = useTheme();
   const darkMode = theme === "dark";
-  const links = [["01", "Explorar", "#explorar"], ["02", "Atualidade", "#atualidade"], ["03", "Artigos", "#artigos"], ["04", "Modo Quiz", "/modo-quiz"], ["05", "Orientação", "/orientacao"]];
+  const links = [["01", "Explorar", "#explorar"], ["02", "Atualidade", "#atualidade"], ["03", "Artigos", "#artigos"], ["04", "Modo Quiz", "/modo-quiz"], ["05", "Orientação", "/orientacao"], ["06", "Técnicas", "/tecnicas-de-estudo"]];
   return <header className="site-header">
     <div className="container header-frame">
       <div className="header-meta"><span>ME FAÇA ENTENDER</span><span>CONHECIMENTO PARA A VIDA REAL</span><span className="header-availability">ABERTO A NOVAS PERGUNTAS <i>✦</i></span></div>
