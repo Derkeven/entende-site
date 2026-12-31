@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { ArrowDown, ArrowLeft, ArrowRight, ArrowUp, Brain, RotateCcw, Timer, Zap } from "lucide-react";
 
-type MiniGame = "memory" | "reaction" | "2048";
+type MiniGame = "memory" | "reaction" | "2048" | "patterns" | "checkers";
 
 const symbols = ["🧠", "🚀", "🌍", "🎧", "⚽", "💡"];
 const makeDeck = () => [...symbols, ...symbols].map((emoji, index) => ({ id: index, emoji })).sort(() => Math.random() - 0.5);
@@ -148,13 +148,69 @@ function Game2048() {
   </div>;
 }
 
-export default function QuickGames() {
+
+const patternRounds = [
+ {sequence:["2","4","8","16","?"],answer:"32",options:["24","30","32","34"],hint:"Cada número é o dobro do anterior."},
+ {sequence:["1","4","9","16","?"],answer:"25",options:["20","24","25","36"],hint:"São os quadrados de 1, 2, 3, 4 e 5."},
+ {sequence:["3","6","11","18","?"],answer:"27",options:["24","25","27","29"],hint:"As diferenças são +3, +5, +7 e +9."},
+ {sequence:["A","C","F","J","?"],answer:"O",options:["M","N","O","P"],hint:"Avança 2, 3, 4 e depois 5 letras."},
+ {sequence:["1","1","2","3","5","?"],answer:"8",options:["7","8","9","10"],hint:"Cada valor resulta da soma dos dois anteriores."}
+];
+function PatternGame(){
+ const [round,setRound]=useState(0),[chosen,setChosen]=useState(""),[score,setScore]=useState(0),[showHint,setShowHint]=useState(false);
+ const current=patternRounds[round];
+ const next=()=>{setRound(v=>(v+1)%patternRounds.length);setChosen("");setShowHint(false);};
+ return <div className="quick-game-panel pattern-panel">
+  <div className="quick-game-status"><span>Desafio {round+1} de {patternRounds.length}</span><span>{score} pontos</span></div>
+  <p className="pattern-instruction">Descobre a regra e completa a sequência.</p>
+  <div className="pattern-sequence">{current.sequence.map((value,i)=><span className={value==="?"?"pattern-missing":""} key={i}>{value}</span>)}</div>
+  <div className="pattern-options">{current.options.map(value=><button key={value} type="button" disabled={!!chosen} className={chosen===value?(value===current.answer?"is-correct":"is-wrong"):""} onClick={()=>{setChosen(value);if(value===current.answer)setScore(s=>s+1);}}>{value}</button>)}</div>
+  {chosen&&<p className={chosen===current.answer?"quick-game-win":"quick-game-hint"}>{chosen===current.answer?"Boa! Encontraste o padrão.":"Ainda não. A resposta certa é "+current.answer+"."} {current.hint}</p>}
+  {!chosen&&<button type="button" className="quick-game-reset" onClick={()=>setShowHint(v=>!v)}>{showHint?"Esconder pista":"Preciso de uma pista"}</button>}
+  {showHint&&<p className="quick-game-hint">{current.hint}</p>}
+  {chosen&&<button type="button" className="quick-game-reset" onClick={next}>Próximo padrão <ArrowRight size={15}/></button>}
+ </div>;
+}
+type DraughtsPiece="r"|"b"|null;
+type DraughtsBoard=DraughtsPiece[][];
+const initialDraughts=():DraughtsBoard=>Array.from({length:8},(_,r)=>Array.from({length:8},(_,c)=>((r+c)%2===1&&r<3)?"b":((r+c)%2===1&&r>4)?"r":null));
+function CheckersGame(){
+ const [board,setBoard]=useState<DraughtsBoard>(initialDraughts),[turn,setTurn]=useState<"r"|"b">("r"),[selected,setSelected]=useState<[number,number]|null>(null),[moves,setMoves]=useState(0),[message,setMessage]=useState("Vermelhas começam. Escolhe uma peça e depois uma casa diagonal.");
+ const legal=(from:[number,number],to:[number,number])=>{
+  const r=from[0],c=from[1],nr=to[0],nc=to[1],dr=nr-r,dc=nc-c;
+  if(!board[nr]||board[nr][nc]!==null||Math.abs(dc)!==Math.abs(dr)||Math.abs(dr)<1||Math.abs(dr)>2)return false;
+  const direction=turn==="r"?-1:1;
+  if(dr===direction)return true;
+  return Math.abs(dr)===2&&board[r+direction][c+Math.sign(dc)]!==null&&board[r+direction][c+Math.sign(dc)]!==turn;
+ };
+ const tap=(r:number,c:number)=>{
+  const piece=board[r][c];
+  if(!selected){if(piece===turn){setSelected([r,c]);setMessage("Agora escolhe uma casa diagonal.");}return;}
+  if(piece===turn){setSelected([r,c]);return;}
+  if(!legal(selected,[r,c])){setMessage("Movimento inválido. Usa uma diagonal livre.");return;}
+  const sr=selected[0],sc=selected[1],next=board.map(row=>[...row]);
+  next[r][c]=next[sr][sc];next[sr][sc]=null;
+  if(Math.abs(r-sr)===2)next[(r+sr)/2][(c+sc)/2]=null;
+  setBoard(next);setSelected(null);setMoves(v=>v+1);setTurn(v=>v==="r"?"b":"r");
+  const remaining=next.flat().filter(v=>v===(turn==="r"?"b":"r")).length;
+  setMessage(remaining===0?(turn==="r"?"As vermelhas venceram!":"As pretas venceram!"):"Vez das "+(turn==="r"?"pretas":"vermelhas")+".");
+ };
+ const reset=()=>{setBoard(initialDraughts());setTurn("r");setSelected(null);setMoves(0);setMessage("Vermelhas começam. Escolhe uma peça e depois uma casa diagonal.");};
+ return <div className="quick-game-panel checkers-panel">
+  <div className="quick-game-status"><span>Vez: {turn==="r"?"Vermelhas":"Pretas"}</span><span>{moves} movimentos</span></div>
+  <div className="checkers-board" role="group" aria-label="Tabuleiro de damas">{board.map((row,r)=>row.map((piece,c)=><button key={r+"-"+c} type="button" aria-label={piece?(piece==="r"?"Peça vermelha":"Peça preta"):"Casa vazia"} className={"checkers-square "+((r+c)%2?"dark-square":"light-square")+(selected&&selected[0]===r&&selected[1]===c?" selected-square":"")} onClick={()=>tap(r,c)}>{piece&&<span className={"checkers-piece "+(piece==="r"?"red-piece":"black-piece")}/>}</button>))}</div>
+  <p className="quick-game-hint">{message}</p>
+  <p className="quick-game-hint">Treino local para duas pessoas no mesmo dispositivo: movimentos diagonais e captura simples. Ainda sem coroação nem captura múltipla.</p>
+  <button type="button" className="quick-game-reset" onClick={reset}><RotateCcw size={15}/> Reiniciar partida</button>
+ </div>;
+}
+\nexport default function QuickGames() {
   const [active, setActive] = useState<MiniGame>("memory");
-  const tabs = useMemo(() => [{ id: "memory" as const, label: "Memória", icon: <Brain size={15}/> }, { id: "reaction" as const, label: "Reflexos", icon: <Zap size={15}/> }, { id: "2048" as const, label: "2048", icon: <span>2048</span> }], []);
+  const tabs = useMemo(() => [{ id: "memory" as const, label: "Memória", icon: <Brain size={15}/> }, { id: "reaction" as const, label: "Reflexos", icon: <Zap size={15}/> }, { id: "2048" as const, label: "2048", icon: <span>2048</span> }, { id: "patterns" as const, label: "Padrões", icon: <Brain size={15}/> }, { id: "checkers" as const, label: "Damas", icon: <span>♟</span> }], []);
   return <section className="quick-games-section"><div className="container">
     <div className="quick-games-heading"><div><p className="eyebrow">Joga sem sair daqui</p><h2>Pequenos jogos.<br/><em>Grandes desafios.</em></h2></div><p>Jogos rápidos para testar a memória, os reflexos e a capacidade de encontrar padrões. Sem downloads, sem contas e sem complicações.</p></div>
     <div className="quick-games-shell"><div className="quick-games-tabs" role="tablist" aria-label="Escolher mini-jogo">{tabs.map(tab => <button key={tab.id} type="button" role="tab" aria-selected={active === tab.id} className={active === tab.id ? "is-active" : ""} onClick={() => setActive(tab.id)}>{tab.icon}{tab.label}</button>)}</div>
-      {active === "memory" ? <MemoryGame/> : active === "reaction" ? <ReactionGame/> : <Game2048/>}
+      {active === "memory" ? <MemoryGame/> : active === "reaction" ? <ReactionGame/> : active === "patterns" ? <PatternGame/> : active === "checkers" ? <CheckersGame/> : <Game2048/>}
     </div>
   </div></section>;
 }
