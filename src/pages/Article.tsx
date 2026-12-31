@@ -6,7 +6,8 @@ import { BrandMark } from "@/components/BrandMark";
 import { useSiteArticles } from "@/lib/marketing";
 
 export default function Article() {
-  const [shared, setShared] = useState(false);\n  const [showSummary, setShowSummary] = useState(false);
+  const [shared, setShared] = useState(false);
+  const [showSummary, setShowSummary] = useState(false);
   const { slug } = useParams();
   const { articles, isLoading } = useSiteArticles();
 
