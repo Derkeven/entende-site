@@ -198,6 +198,18 @@ export const articles: Article[] = [
     curiosity:"A literacia mediática inclui a capacidade de aceder, analisar, avaliar e criar conteúdos em diferentes meios.",
     sources:[source("UNESCO — Media and Information Literacy","https://www.unesco.org/en/media-information-literacy")]
   },
+  {
+    slug:"fala-conversas-que-aproximam",title:"O que muda quando uma rede social começa pela conversa?",category:"Cultura digital",description:"Conhece a proposta do Fala!: um espaço para trocar ideias, descobrir interesses e transformar opiniões em conversas.",time:"5 min",image:"/images/article-memes.svg",accent:"blue",tags:["Fala","comunidade","cultura digital","debate"],
+    intro:"Estamos habituados a abrir redes sociais e encontrar uma sequência interminável de publicações. Mas uma comunidade também pode começar por outra pergunta: com quem quero conversar, o que quero descobrir e que ideia posso partilhar? É essa experiência que o Fala! procura construir.",
+    sections:[
+      {title:"Uma comunidade feita de interesses e conversas",paragraphs:["O Fala! é um projeto social pensado para aproximar pessoas através de assuntos que lhes interessam. A proposta é dar espaço a conversas individuais, grupos, debates e comunidades temáticas, para que a participação não se limite a publicar e passar ao conteúdo seguinte.","Música, tecnologia, desporto, ciência, cultura, educação e vida quotidiana podem ser pontos de partida. Uma pessoa pode chegar por gostar de música e acabar por descobrir um clube de discussão, uma ideia nova ou alguém com quem aprender."]},
+      {title:"Da opinião à descoberta",paragraphs:["Uma conversa interessante não precisa de terminar numa disputa. Pode começar com uma pergunta, reunir diferentes perspetivas, procurar fontes e transformar uma curiosidade num pequeno percurso de aprendizagem.","É também uma oportunidade para conhecer criadores e participantes pelo que partilham e constroem. Histórias sobre pessoas da comunidade devem destacar contribuições reais, com contexto e respeito pela privacidade — não popularidade inventada."]},
+      {title:"O papel do Me Faça Entender",paragraphs:["O Fala! e o Me Faça Entender têm papéis complementares. O Fala! é o espaço da comunidade e da conversa; o Me Faça Entender aprofunda temas com explicações, artigos, exemplos e recursos de aprendizagem.","Quando uma conversa levanta uma questão importante, ela pode inspirar um artigo. Quando um artigo desperta opiniões, a comunidade pode continuar a discussão. Assim, a curiosidade circula entre aprender e conversar."]}
+    ],
+    takeaway:["Uma rede social pode valorizar interesses, participação e conversas com contexto.","As histórias de membros devem ser baseadas em contribuições reais e consentidas.","O Fala! aproxima a comunidade; o Me Faça Entender ajuda a aprofundar as ideias."],
+    curiosity:"Uma pergunta bem colocada pode ser o início de uma amizade, de um debate respeitoso ou até de um novo interesse.",
+    sources:[source("Fala! — Comunidade","https://fala-me-facam.vercel.app/"),source("Me Faça Entender — Exploração e aprendizagem","https://me-faca-entender.vercel.app/")]
+  },
 ];
 
 export const getArticle = (slug: string) => articles.find((article) => article.slug === slug);
