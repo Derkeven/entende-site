@@ -230,13 +230,14 @@ function ReferenceSearch() {
   const [term, setTerm] = useState("");
   const [items, setItems] = useState<Array<{pageid:number;title:string;extract?:string;fullurl?:string}>>([]);
   const [loading, setLoading] = useState(false);
+  const [expandedItem, setExpandedItem] = useState<number | null>(null);
   useEffect(() => {
     if (term.trim().length < 3) { setItems([]); return; }
     const controller = new AbortController();
     const timer = window.setTimeout(async () => {
       setLoading(true);
       try {
-        const url = "https://pt.wikipedia.org/w/api.php?action=query&generator=search&gsrsearch=" + encodeURIComponent(term) + "&gsrlimit=5&prop=extracts%7Cinfo&exintro=1&explaintext=1&inprop=url&format=json&origin=*";
+        const url = "https://pt.wikipedia.org/w/api.php?action=query&generator=search&gsrsearch=" + encodeURIComponent(term) + "&gsrlimit=5&prop=extracts%7Cinfo&exintro=1&explaintext=1&exchars=1800&inprop=url&format=json&origin=*";
         const response = await fetch(url, {signal:controller.signal});
         const data = await response.json();
         setItems(Object.values(data.query?.pages ?? {}) as Array<{pageid:number;title:string;extract?:string;fullurl?:string}>);
@@ -245,7 +246,7 @@ function ReferenceSearch() {
     }, 450);
     return () => { window.clearTimeout(timer); controller.abort(); };
   }, [term]);
-  return <section className="reference-search"><div className="container"><div className="section-heading"><div><p className="eyebrow">Pesquisa alargada</p><h2>Não encontraste?<br/><em>Vamos procurar.</em></h2></div><p className="heading-note">Procuramos referências externas e mostramos uma síntese curta com ligação à fonte.</p></div><label className="reference-input-label">O que queres compreender?<input value={term} onChange={event => setTerm(event.target.value)} placeholder="Escreve um tema, conceito ou pergunta…"/></label>{loading && <p className="empty-result">A procurar fontes de referência…</p>}<div className="reference-results">{items.map(item => <a className="reference-result" href={item.fullurl || "https://pt.wikipedia.org/wiki/" + encodeURIComponent(item.title)} target="_blank" rel="noreferrer" key={item.pageid}><span><b>{item.title}</b><small>{(item.extract || "Abre a referência para consultar o conteúdo completo.").slice(0,260)}…</small><em>Fonte: Wikipédia · Consultar original <ArrowUpRight size={14}/></em></span><ArrowUpRight size={17}/></a>)}</div><small className="reference-note">Esta pesquisa usa a API pública da Wikipédia em português. Apresentamos excertos e referências, não copiamos artigos completos nem atribuímos textos de terceiros ao Me Faça Entender.</small></div></section>;
+  return <section className="reference-search"><div className="container"><div className="section-heading"><div><p className="eyebrow">Pesquisa alargada</p><h2>Não encontraste?<br/><em>Vamos procurar.</em></h2></div><p className="heading-note">Procuramos referências e apresentamos a síntese aqui, sem interromper a tua leitura.</p></div><label className="reference-input-label">O que queres compreender?<input value={term} onChange={event => setTerm(event.target.value)} placeholder="Escreve um tema, conceito ou pergunta…"/></label>{loading && <p className="empty-result">A procurar fontes de referência…</p>}<div className="reference-results">{items.map(item => <div className="reference-result-wrap" key={item.pageid}><button className="reference-result" type="button" aria-expanded={expandedItem===item.pageid} onClick={()=>setExpandedItem(current=>current===item.pageid?null:item.pageid)}><span><b>{item.title}</b><small>{(item.extract || "Não foi disponibilizado um resumo para esta referência.").slice(0,260)}{(item.extract||"").length>260?"…":""}</small><em>Fonte: Wikipédia · {expandedItem===item.pageid?"Fechar resumo":"Ler resumo nesta página"}</em></span><ArrowUpRight size={17}/></button>{expandedItem===item.pageid&&<div className="reference-expanded"><p>{item.extract||"Não foi disponibilizado texto adicional."}</p><small>Referência: Wikipédia em português · Conteúdo apresentado nesta página.</small></div>}</div>)}</div><small className="reference-note">Esta pesquisa usa a API pública da Wikipédia em português. Apresentamos resumos com identificação da Wikipédia. A leitura permanece dentro do Me Faça Entender.</small></div></section>;
 }
 
 
