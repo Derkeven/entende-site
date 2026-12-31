@@ -17,7 +17,8 @@ const projects:Project[]=[
  {id:"routine",title:"Desenha uma rotina possível",area:"Vida prática",level:"Todos",duration:"15–25 min",description:"Cria uma rotina leve com uma prioridade principal e espaço para descanso.",steps:["Escolhe uma prioridade para esta semana","Divide-a em ações de 10 a 25 minutos","Escolhe um horário realista","Define uma versão mínima para dias difíceis","Revê no fim da semana sem culpa"]}
 ];
 const initialTasks:Task[]=[{id:"t1",title:"Escolher um projeto para começar",done:false},{id:"t2",title:"Definir o primeiro passo de 10 minutos",done:false},{id:"t3",title:"Reservar um momento para experimentar",done:false}];
-const read=(key:string,fallback:any)=>{try{const value=localStorage.getItem(key);return value?JSON.parse(value):fallback}catch{return fallback}};\nconst localDateKey=()=>{const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")};
+const read=(key:string,fallback:any)=>{try{const value=localStorage.getItem(key);return value?JSON.parse(value):fallback}catch{return fallback}};
+const localDateKey=()=>{const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")};
 export default function ProjectsLab(){
  const [area,setArea]=useState<Area>("Todos");
  const [query,setQuery]=useState("");
