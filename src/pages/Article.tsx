@@ -1,6 +1,6 @@
 
 import { ArrowLeft, ArrowUpRight, Clock3, Lightbulb, Sparkles, Share2, Check, BookOpenText } from "lucide-react";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { BrandMark } from "@/components/BrandMark";
 import { useSiteArticles } from "@/lib/marketing";
@@ -8,6 +8,7 @@ import { useSiteArticles } from "@/lib/marketing";
 export default function Article() {
   const [shared, setShared] = useState(false);
   const [showSummary, setShowSummary] = useState(false);
+  useEffect(() => { window.scrollTo({ top: 0, behavior: "instant" }); }, [slug]);
   const { slug } = useParams();
   const { articles, isLoading } = useSiteArticles();
 
@@ -56,7 +57,7 @@ export default function Article() {
       </header>
 
       <main className="article-page">
-        <div className="article-hero">
+        <div className="article-shell"><div className="article-hero">
           <p className="eyebrow">
             {article.category} <span>·</span> Explicação original
           </p>
@@ -86,9 +87,7 @@ export default function Article() {
             width="1200"
             height="760"
           />
-          <figcaption>
-            Uma ideia clara começa por uma boa pergunta.
-          </figcaption>
+          <figcaption>Uma ideia clara começa por uma boa pergunta.</figcaption>
         </figure>
 
         <div className="article-summary-tools"><button type="button" className="article-summary-toggle" onClick={() => setShowSummary((value) => !value)}><BookOpenText size={16} /> {showSummary ? "Ocultar resumo" : "Ver resumo do artigo"}</button>{showSummary && <section className="article-summary" aria-live="polite"><h2>Resumo em poucas ideias</h2><p>{article.intro}</p><ul>{article.takeaway.map((item) => <li key={item}>{item}</li>)}</ul></section>}</div>\n\n        <article className="article-body">
@@ -157,7 +156,7 @@ export default function Article() {
               ))}
             </div>
           )}
-        </article>
+        </article></div>
 
         <div className="related">
           <div>
