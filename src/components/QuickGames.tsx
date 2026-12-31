@@ -194,7 +194,8 @@ function ChessPuzzle(){
   <button type="button" className="quick-game-reset" onClick={()=>setChosen("")}><RotateCcw size={15}/> Repetir desafio</button>
  </div>;
 }
-\ntype DraughtsPiece="r"|"b"|null;
+
+type DraughtsPiece="r"|"b"|null;
 type DraughtsBoard=DraughtsPiece[][];
 const initialDraughts=():DraughtsBoard=>Array.from({length:8},(_,r)=>Array.from({length:8},(_,c)=>((r+c)%2===1&&r<3)?"b":((r+c)%2===1&&r>4)?"r":null));
 function CheckersGame(){
