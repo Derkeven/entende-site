@@ -798,3 +798,8 @@ html.mfe-motion-ready main>section.mfe-in-view{opacity:1;transform:translate3d(0
 .reference-expanded{margin-top:-1px;padding:15px 18px;border:1px solid var(--line);border-top:0;border-radius:0 0 14px 14px;background:var(--soft)}
 .reference-expanded p{margin:0;color:var(--ink);font-size:13px;line-height:1.8;white-space:pre-wrap}
 .reference-expanded small{display:block;margin-top:12px;color:var(--muted);font:10px 'DM Mono',monospace}
+
+.news-reader-image-fallback{width:100%;min-height:190px;aspect-ratio:16/9;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:9px;border:1px solid var(--line);border-radius:14px;background:linear-gradient(135deg,var(--soft),#c58e3415);color:var(--muted)}
+.news-reader-image-fallback[hidden],.news-card-art[hidden]{display:none}
+.news-reader-image-fallback b{font-size:12px;letter-spacing:.12em;text-transform:uppercase}
+.news-reader-image-fallback span{font-size:11px}
