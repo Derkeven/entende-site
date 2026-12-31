@@ -24,7 +24,7 @@ export default function ProjectsLab(){
  const [selected,setSelected]=useState<Project|null>(null);
  const [tasks,setTasks]=useState<Task[]>(()=>read("mfe-lab-tasks",initialTasks));
  const [newTask,setNewTask]=useState("");
- const [completed,setCompleted]=useState<string[]>(()=>read("mfe-lab-completed",[]));
+ const [completed,setCompleted]=useState<string[]>(()=>read("mfe-lab-completed-"+new Date().toISOString().slice(0,10),[]));
  const [habits,setHabits]=useState<string[]>(()=>read("mfe-lab-habits",[]));
  const [habitInput,setHabitInput]=useState("");
  const [seconds,setSeconds]=useState(25*60);
@@ -34,10 +34,10 @@ export default function ProjectsLab(){
  const filtered=useMemo(()=>projects.filter(p=>(area==="Todos"||p.area===area)&&(p.title+" "+p.description+" "+p.area).toLocaleLowerCase("pt").includes(query.toLocaleLowerCase("pt"))),[area,query]);
  const done=tasks.filter(t=>t.done).length;
  useEffect(()=>{localStorage.setItem("mfe-lab-tasks",JSON.stringify(tasks))},[tasks]);
- useEffect(()=>{localStorage.setItem("mfe-lab-completed",JSON.stringify(completed))},[completed]);
+ useEffect(()=>{localStorage.setItem("mfe-lab-completed-"+new Date().toISOString().slice(0,10),JSON.stringify(completed))},[completed]);
  useEffect(()=>{localStorage.setItem("mfe-lab-habits",JSON.stringify(habits))},[habits]);
  useEffect(()=>{localStorage.setItem("mfe-lab-sessions",JSON.stringify(sessionCount))},[sessionCount]);
- useEffect(()=>{if(!running)return;const id=window.setInterval(()=>setSeconds(s=>{if(s<=1){setRunning(false);if(focusMode==="focus"){setSessionCount((n:number)=>n+1);return 5*60;}return 25*60;}return s-1}),1000);return()=>window.clearInterval(id)},[running,focusMode]);
+ useEffect(()=>{if(!running)return;const id=window.setInterval(()=>setSeconds(s=>{if(s<=1){setRunning(false);if(focusMode==="focus"){setSessionCount((n:number)=>n+1);setFocusMode("break");return 5*60;}setFocusMode("focus");return 25*60;}return s-1}),1000);return()=>window.clearInterval(id)},[running,focusMode]);
  const startProject=(p:Project)=>{setSelected(p);setTasks(p.steps.map((title,i)=>({id:p.id+"-"+i,title,done:false})));};
  const addTask=()=>{const title=newTask.trim();if(!title)return;setTasks(old=>[...old,{id:Date.now().toString(),title,done:false}]);setNewTask("");};
  const toggleHabit=(h:string)=>setCompleted(old=>old.includes(h)?old.filter(x=>x!==h):[...old,h]);
