@@ -142,6 +142,21 @@
             text-shadow: 0 0 10px #ffff00;
         }
     </style>
+
+<style id="mfeMobileLayout">
+#gameCanvas,#field,canvas{max-width:100%;height:auto}
+@media(max-width:760px),(pointer:coarse){
+ html,body{width:100%;min-height:100%;height:auto;overflow-x:hidden;overflow-y:auto}
+ body{padding:10px;align-items:flex-start}
+ .container,#gameContainer,.content{width:100%;max-width:100%;min-width:0;flex-direction:column;align-items:center;gap:12px}
+ #gameCanvas,#field,canvas{width:min(92vw,560px)!important;height:auto!important;max-height:62vh;object-fit:contain}
+ .info,.controls,.panel{width:min(92vw,560px);min-width:0!important;max-width:100%;font-size:13px}
+ .stat-box{padding:9px;margin-bottom:8px}
+ button,select,input{max-width:100%;font-size:16px}
+ .board,.field,.grid{max-width:92vw}
+ #answer{width:min(88vw,420px);min-height:48px}
+}
+</style>
 </head>
 <body>
     <div id="gameContainer">
