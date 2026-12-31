@@ -1,12 +1,12 @@
 
-import { ArrowLeft, ArrowUpRight, Clock3, Lightbulb, Sparkles, Share2, Check } from "lucide-react";
+import { ArrowLeft, ArrowUpRight, Clock3, Lightbulb, Sparkles, Share2, Check, BookOpenText } from "lucide-react";
 import { useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { BrandMark } from "@/components/BrandMark";
 import { useSiteArticles } from "@/lib/marketing";
 
 export default function Article() {
-  const [shared, setShared] = useState(false);
+  const [shared, setShared] = useState(false);\n  const [showSummary, setShowSummary] = useState(false);
   const { slug } = useParams();
   const { articles, isLoading } = useSiteArticles();
 
@@ -90,7 +90,7 @@ export default function Article() {
           </figcaption>
         </figure>
 
-        <article className="article-body">
+        <div className="article-summary-tools"><button type="button" className="article-summary-toggle" onClick={() => setShowSummary((value) => !value)}><BookOpenText size={16} /> {showSummary ? "Ocultar resumo" : "Ver resumo do artigo"}</button>{showSummary && <section className="article-summary" aria-live="polite"><h2>Resumo em poucas ideias</h2><p>{article.intro}</p><ul>{article.takeaway.map((item) => <li key={item}>{item}</li>)}</ul></section>}</div>\n\n        <article className="article-body">
           <p className="dropcap">{article.intro}</p>
 
           {article.sections.map((section) => (
