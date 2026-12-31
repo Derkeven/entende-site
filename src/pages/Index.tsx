@@ -239,12 +239,16 @@ function ReferenceSearch() {
 
 type LiveHeadline = { title: string; link: string; source: string; date: string; category: string; image?: string; summary: string; articleBody?: string[] };
 const newsFeeds = [
-  { source: "BBC Português", category: "Mundo", url: "https://feeds.bbci.co.uk/portuguese/rss.xml" },
-  { source: "BBC Tecnologia", category: "Tecnologia", url: "https://feeds.bbci.co.uk/news/technology/rss.xml" },
-  { source: "BBC Futebol", category: "Futebol", url: "https://feeds.bbci.co.uk/sport/football/rss.xml" },
+  { source: "BBC News", category: "Mundo", url: "https://feeds.bbci.co.uk/portuguese/rss.xml" },
+  { source: "Deutsche Welle", category: "Mundo", url: "https://news.google.com/rss/search?q=site%3Adw.com%20not%C3%ADcias&hl=pt-PT&gl=PT&ceid=PT%3Apt-150" },
+  { source: "Euronews", category: "Mundo", url: "https://news.google.com/rss/search?q=site%3Apt.euronews.com&hl=pt-PT&gl=PT&ceid=PT%3Apt-150" },
+  { source: "France 24", category: "Mundo", url: "https://news.google.com/rss/search?q=site%3Afrance24.com%20portugu%C3%AAs&hl=pt-PT&gl=PT&ceid=PT%3Apt-150" },
+  { source: "Reuters", category: "Mundo", url: "https://news.google.com/rss/search?q=site%3Areuters.com%20world&hl=pt-PT&gl=PT&ceid=PT%3Apt-150" },
+  { source: "Associated Press", category: "Mundo", url: "https://news.google.com/rss/search?q=site%3Aapnews.com%20world&hl=pt-PT&gl=PT&ceid=PT%3Apt-150" },
+  { source: "Al Jazeera", category: "Mundo", url: "https://news.google.com/rss/search?q=site%3Aaljazeera.com%20news&hl=pt-PT&gl=PT&ceid=PT%3Apt-150" },
+  { source: "The Guardian", category: "Mundo", url: "https://news.google.com/rss/search?q=site%3Atheguardian.com%20world&hl=pt-PT&gl=PT&ceid=PT%3Apt-150" },
   { source: "Google Notícias · Angola", category: "Angola", url: "https://news.google.com/rss/search?q=Angola&hl=pt-PT&gl=PT&ceid=PT:pt-150" },
   { source: "Google Notícias · África", category: "África", url: "https://news.google.com/rss/search?q=África&hl=pt-PT&gl=PT&ceid=PT:pt-150" },
-  { source: "Google Notícias · Mundo", category: "Mundo", url: "https://news.google.com/rss/search?q=notícias+internacionais&hl=pt-PT&gl=PT&ceid=PT:pt-150" },
   { source: "Google Notícias · Ciência", category: "Ciência", url: "https://news.google.com/rss/search?q=ciência+tecnologia&hl=pt-PT&gl=PT&ceid=PT:pt-150" },
   { source: "Google Notícias · Economia", category: "Economia", url: "https://news.google.com/rss/search?q=economia+mercados&hl=pt-PT&gl=PT&ceid=PT:pt-150" },
   { source: "Google Notícias · Desporto", category: "Desporto", url: "https://news.google.com/rss/search?q=futebol+desporto&hl=pt-PT&gl=PT&ceid=PT:pt-150" },
@@ -260,14 +264,13 @@ const discussionPrompts = [
 
 function CurrentTopicsSection() {
   const [readerOpen, setReaderOpen] = useState(false);
-  const [readerTab, setReaderTab] = useState<"explain" | "source">("explain");
   const [headlines, setHeadlines] = useState<LiveHeadline[]>([]);
   const [loading, setLoading] = useState(true);
   const [feedError, setFeedError] = useState(false);
   const [activeHeadline, setActiveHeadline] = useState(0);
   const [newsSearch, setNewsSearch] = useState("");
   const [newsCategory, setNewsCategory] = useState("Todas");
-  const [visibleNewsCount, setVisibleNewsCount] = useState(12);
+  const [visibleNewsCount, setVisibleNewsCount] = useState(10);
   const [savedArticles, setSavedArticles] = useState<LiveHeadline[]>(() => {
     try { return JSON.parse(localStorage.getItem("mfe-news-archive") || "[]"); } catch { return []; }
   });
@@ -276,6 +279,8 @@ function CurrentTopicsSection() {
   const newsCategories = ["Todas", ...Array.from(new Set(headlines.map(item => item.category)))];
   const filteredHeadlines = headlines.filter(item => (newsCategory === "Todas" || item.category === newsCategory) && `${item.title} ${item.summary} ${item.source}`.toLocaleLowerCase("pt").includes(newsSearch.toLocaleLowerCase("pt")));
   const visibleHeadlines = filteredHeadlines.slice(0, visibleNewsCount);
+  const featuredHeadlines = visibleHeadlines.slice(0, 4);
+  const secondaryHeadlines = visibleHeadlines.slice(4);
   const saveArticle = (item: LiveHeadline) => {
     const next = savedArticles.some(saved => saved.link === item.link) ? savedArticles.filter(saved => saved.link !== item.link) : [item, ...savedArticles].slice(0, 30);
     setSavedArticles(next);
@@ -290,24 +295,27 @@ function CurrentTopicsSection() {
         if (!response.ok) throw new Error("Feed indisponível");
         const xml = new DOMParser().parseFromString(await response.text(), "application/xml");
         if (xml.querySelector("parsererror")) throw new Error("Feed inválido");
-        return Array.from(xml.querySelectorAll("item")).slice(0, 18).map(item => {
-          const media = item.getElementsByTagNameNS("*", "thumbnail")[0] || item.getElementsByTagNameNS("*", "content")[0];
+        return Array.from(xml.querySelectorAll("item")).slice(0, 14).map(item => {
+          const media = item.getElementsByTagNameNS("*", "thumbnail")[0] || item.getElementsByTagNameNS("*", "content")[0] || item.querySelector("enclosure");
           const description = item.querySelector("description")?.textContent || "";
           const encodedContent = item.getElementsByTagNameNS("*", "encoded")[0]?.textContent || "";
           const rawContent = encodedContent || description;
           const contentDocument = new DOMParser().parseFromString(rawContent, "text/html");
-          const summary = (contentDocument.body.textContent || "").replace(/\s+/g, " ").trim();
+          const summary = (contentDocument.body.textContent || "").replace(/\\s+/g, " ").trim();
           const articleBody = Array.from(contentDocument.querySelectorAll("p"))
-            .map(paragraph => (paragraph.textContent || "").replace(/\s+/g, " ").trim())
-            .filter(paragraph => paragraph.length > 35);
-          const descriptionImage = description.match(/<img[^>]+src="([^"]+)"/i)?.[1];
+            .map(paragraph => (paragraph.textContent || "").replace(/\\s+/g, " ").trim())
+            .filter(paragraph => paragraph.length > 45);
+          const descriptionImage = description.match(/<img[^>]+src=["']([^"']+)["']/i)?.[1];
+          const candidateImage = media?.getAttribute("url") || media?.getAttribute("href") || descriptionImage;
+          const image = candidateImage && /^https?:\\/\\//i.test(candidateImage) ? candidateImage : undefined;
+          const publisher = item.querySelector("source")?.textContent?.trim();
           return {
             title: item.querySelector("title")?.textContent?.trim() || "",
             link: item.querySelector("link")?.textContent?.trim() || "",
             date: item.querySelector("pubDate")?.textContent?.trim() || "",
-            source: feed.source,
+            source: publisher || feed.source,
             category: feed.category,
-            image: media?.getAttribute("url") || descriptionImage || undefined,
+            image,
             summary,
             articleBody,
           };
@@ -317,8 +325,12 @@ function CurrentTopicsSection() {
       const available = batches.flatMap(batch => batch.status === "fulfilled" ? batch.value : []);
       available.sort((a,b) => new Date(b.date).getTime() - new Date(a.date).getTime());
       const unique = Array.from(new Map(available.map(item => [item.link, item])).values());
+      let visitorSeed = readLocalStorage("mfe-news-visitor-seed");
+      if (!visitorSeed) { visitorSeed = Math.random().toString(36).slice(2); writeLocalStorage("mfe-news-visitor-seed", visitorSeed); }
+      const rank = (value: string) => { let hash = 2166136261; for (const char of visitorSeed + value) hash = Math.imul(hash ^ char.charCodeAt(0), 16777619); return hash >>> 0; };
+      unique.sort((a,b) => rank(a.link) - rank(b.link));
       setHeadlines(unique);
-      setActiveHeadline(0);
+      setActiveHeadline(unique.length ? rank("featured") % Math.min(unique.length, 8) : 0);
       setFeedError(available.length === 0);
       setLoading(false);
     };
@@ -340,12 +352,12 @@ function CurrentTopicsSection() {
   }, [readerOpen]);
 
   const explainHeadline = (item: LiveHeadline) => {
-    const text = item.summary || "A publicação não disponibilizou um resumo no feed RSS. Consulta a fonte original para conhecer os detalhes.";
+    const text = item.summary || "O feed desta publicação não trouxe um resumo textual suficiente. Mantemos o título e a identificação da fonte, mas não inventamos factos que não conseguimos confirmar.";
     return [
-      { title: "O que está a ser noticiado?", body: text },
-      { title: "Como interpretar esta informação?", body: "Separa os factos confirmados das opiniões e das previsões. Repara em quem está a comunicar, quando aconteceu e que dados concretos são apresentados." },
-      { title: "Porque pode ser importante?", body: "Uma notícia ganha significado quando percebemos quem é afetado, que consequências pode ter e o que ainda falta esclarecer. O resumo disponível não substitui o contexto completo da reportagem." },
-      { title: "O que vale a pena questionar?", body: "Que informação está em falta? Existem outras fontes independentes a confirmar os mesmos factos? Que perspetivas ainda não foram ouvidas?" },
+      { title: "O que sabemos até agora", body: text },
+      { title: "O contexto por trás da notícia", body: "Para compreender este acontecimento, importa identificar os intervenientes, o local, o momento e os antecedentes. Distingue os factos descritos pela fonte das interpretações e das previsões que possam surgir em torno do tema." },
+      { title: "O que pode mudar", body: "As consequências dependem do desenvolvimento dos acontecimentos e das decisões das pessoas e instituições envolvidas. Acompanha atualizações independentes antes de tirar conclusões definitivas." },
+      { title: "O que ainda precisa de confirmação", body: "Procura dados verificáveis, declarações completas e confirmação por outras redações. Quando uma informação não está no material recebido, assinalamos essa ausência em vez de preencher lacunas com suposições." },
     ];
   };
 
@@ -359,15 +371,15 @@ function CurrentTopicsSection() {
           <div className="live-news-top"><span><i/> EM ATUALIZAÇÃO</span><small>Fontes externas · leitura e explicação</small></div>
           {loading && <p className="news-state">A procurar as últimas notícias…</p>}
           {!loading && headlines.length > 0 && <div className="news-featured-wrap">
-            <button type="button" className="news-featured" onClick={()=>{setReaderTab("explain");setReaderOpen(true);}} style={{border:0,textAlign:"left",width:"100%",cursor:"pointer",font:"inherit"}}>
+            <button type="button" className="news-featured" onClick={()=>{setReaderOpen(true);}} style={{border:0,textAlign:"left",width:"100%",cursor:"pointer",font:"inherit"}}>
               {selected?.image ? <img src={selected.image} alt="" loading="lazy"/> : <div className="news-featured-placeholder"><span>ME FAÇA<br/>ENTENDER</span><b>O mundo em contexto</b></div>}
               <span className="news-featured-copy"><small>{selected?.category} · {selected?.source}</small><b>{selected?.title}</b><em>Abrir leitura e explicação dentro do site <ArrowUpRight size={14}/></em></span>
             </button>
             <div className="news-featured-controls"><span>{String(activeHeadline+1).padStart(2,"0")} / {String(headlines.length).padStart(2,"0")}</span><div><button type="button" aria-label="Notícia anterior" onClick={()=>setActiveHeadline(index=>(index-1+headlines.length)%headlines.length)}>←</button><button type="button" aria-label="Notícia seguinte" onClick={()=>setActiveHeadline(index=>(index+1)%headlines.length)}>→</button></div></div>
-            <div className="news-quick-list">{headlines.filter((_,i)=>i!==activeHeadline).slice(0,3).map((item)=> <button key={item.link} type="button" onClick={()=>{setActiveHeadline(headlines.indexOf(item));setReaderTab("explain");setReaderOpen(true);}}><small>{item.category} · {item.source}</small><b>{item.title}</b></button>)}</div>
+            <div className="news-quick-list">{headlines.filter((_,i)=>i!==activeHeadline).slice(0,3).map((item)=> <button key={item.link} type="button" onClick={()=>{setActiveHeadline(headlines.indexOf(item));setReaderOpen(true);}}><small>{item.category} · {item.source}</small><b>{item.title}</b></button>)}</div>
           </div>}
-          {!loading && feedError && <div className="news-fallback"><b>As notícias não carregaram desta vez.</b><p>As perguntas e os temas de debate continuam disponíveis. Podes consultar as fontes diretamente.</p><a href="https://www.bbc.com/portuguese" target="_blank" rel="noreferrer">BBC Brasil <ArrowUpRight size={13}/></a></div>}
-          <small className="news-credit">A explicação é uma leitura editorial própria baseada no resumo disponível. Para o texto integral, disponibilizamos a página original dentro do leitor quando a publicação permite incorporação.</small>
+          {!loading && feedError && <div className="news-fallback"><b>As notícias não carregaram desta vez.</b><p>Continuamos a preparar explicações, curiosidades e temas de debate enquanto as fontes de atualidade voltam a responder.</p></div>}
+          <small className="news-credit">Leitura editorial do Me Faça Entender. As fontes são identificadas para transparência; a experiência de leitura e explicação acontece nesta página.</small>
         </div>
         <aside className="daily-question-panel">
           <p className="eyebrow eyebrow--yellow">Pergunta do dia · {daily.category}</p><span className="daily-question-mark">?</span><h3>{daily.question}</h3>
@@ -376,45 +388,38 @@ function CurrentTopicsSection() {
           <a className="button" href={FALA_URL ? `${FALA_URL.replace(/\/$/, "")}/debates` : "#comunidade"}>Levar para a conversa <ArrowUpRight size={16}/></a>
         </aside>
       </div>
-      {readerOpen && selected && <div className="news-reader-backdrop" role="dialog" aria-modal="true" aria-label="Leitura e explicação da notícia" onClick={() => setReaderOpen(false)}>
+      {readerOpen && selected && <div className="news-reader-backdrop" role="dialog" aria-modal="true" aria-label="Artigo e explicação" onClick={() => setReaderOpen(false)}>
         <article className="news-reader-panel news-reader-panel--expanded" onClick={event => event.stopPropagation()}>
           <header className="news-reader-header"><span>ME FAÇA ENTENDER <i>·</i> LEITURA DE ATUALIDADE</span><button type="button" onClick={() => setReaderOpen(false)} aria-label="Fechar leitura">×</button></header>
           <div className="news-reader-content">
             <p className="news-reader-kicker">{selected.category} · {selected.source}</p><h2>{selected.title}</h2>
             <p className="news-reader-date">{selected.date ? new Date(selected.date).toLocaleDateString("pt-PT", { dateStyle: "long" }) : "Atualidade"}</p>
-            {selected.image && <img className="news-reader-image" src={selected.image} alt="" />}
+            {selected.image && <img className="news-reader-image" src={selected.image} alt={selected.title} onError={event => { event.currentTarget.style.display = "none"; }} />}
             <div className="news-reader-actions">
               <button type="button" className={savedArticles.some(saved => saved.link === selected.link) ? "is-saved" : ""} onClick={()=>saveArticle(selected)}>{savedArticles.some(saved => saved.link === selected.link) ? "✓ Guardado no arquivo" : "＋ Guardar para ler depois"}</button>
-              <button type="button" onClick={async()=>{try{if(navigator.share)await navigator.share({title:selected.title,url:selected.link});else await navigator.clipboard.writeText(selected.link);}catch{/* Partilha cancelada. */}}}><Share2 size={15}/> Partilhar</button>
+              <button type="button" onClick={async()=>{try{if(navigator.share)await navigator.share({title:selected.title,url:window.location.href});else await navigator.clipboard.writeText(window.location.href);}catch{/* Partilha cancelada. */}}}><Share2 size={15}/> Partilhar</button>
             </div>
-            <div className="news-reader-tabs" role="tablist" aria-label="Modo de leitura">
-              <button type="button" role="tab" aria-selected={readerTab==="explain"} className={readerTab==="explain"?"active":""} onClick={()=>setReaderTab("explain")}>Explicar de outra forma</button>
-              <button type="button" role="tab" aria-selected={readerTab==="source"} className={readerTab==="source"?"active":""} onClick={()=>setReaderTab("source")}>Artigo original completo</button>
+            <div className="news-reader-article">
+              <p className="news-reader-kicker">Informação recebida da publicação</p>
+              {selected.articleBody?.length ? selected.articleBody.map((paragraph,index)=><p key={index}>{paragraph}</p>) : <p>{selected.summary || "Não foi disponibilizado texto suficiente no feed para apresentar os detalhes da reportagem. A explicação editorial abaixo separa o que sabemos do que ainda precisa de confirmação."}</p>}
             </div>
-            {readerTab==="explain" ? <><div className="news-reader-article">
-              <p className="news-reader-kicker">Texto disponibilizado pela fonte</p>
-              {selected.articleBody?.length ? selected.articleBody.map((paragraph,index)=><p key={index}>{paragraph}</p>) : <p>{selected.summary || "Esta fonte não disponibilizou o corpo da notícia no feed. Consulta a publicação original para ler a reportagem completa."}</p>}
-              <small className="news-reader-note">O leitor apresenta o conteúdo que a publicação disponibiliza no seu feed. Quando a fonte fornece apenas um excerto, não inventamos nem reconstruímos o restante artigo.</small>
-            </div><div className="news-explanation">
-              <div className="news-explanation-intro"><Sparkles size={17}/><span><b>Vamos por partes.</b><small>Uma leitura clara para perceber o assunto e pensar criticamente.</small></span></div>
+            <div className="news-explanation">
+              <div className="news-explanation-intro"><Sparkles size={17}/><span><b>Vamos por partes.</b><small>Contexto, consequências e perguntas importantes, explicados aqui.</small></span></div>
               {explainHeadline(selected).map((part,index)=><section key={part.title}><span>0{index+1}</span><div><h3>{part.title}</h3><p>{part.body}</p></div></section>)}
-              <p className="news-reader-note">Nota: esta explicação usa apenas o texto que a fonte disponibilizou no feed. Não inventa parágrafos em falta nem substitui a reportagem completa.</p>
-            </div></> : <div className="news-source-reader">
-              <div className="news-source-toolbar"><span>Fonte original · {selected.source}</span><a href={selected.link} target="_blank" rel="noreferrer">Abrir fora do leitor <ArrowUpRight size={14}/></a></div>
-              <iframe src={selected.link} title={`Artigo original: ${selected.title}`} loading="lazy" referrerPolicy="strict-origin-when-cross-origin" />
-              <p>Se a publicação bloquear a incorporação, usa “Abrir fora do leitor”. O site de origem controla a apresentação e os direitos do artigo.</p>
-            </div>}
-            <a className="news-reader-source" href={selected.link} target="_blank" rel="noreferrer">Consultar a publicação original <ArrowUpRight size={16}/></a>
+              <p className="news-reader-note">Esta é uma explicação editorial do Me Faça Entender. Não acrescentamos nomes, números ou acontecimentos que não estejam sustentados pelo material consultado.</p>
+            </div>
+            <p className="news-reader-source">Fonte consultada: <strong>{selected.source}</strong>. O conteúdo original pertence ao respetivo editor.</p>
           </div>
         </article>
       </div>}
       <section className="news-discovery" aria-label="Explorar todas as notícias">
         <div className="news-discovery-heading"><div><p className="eyebrow">Arquivo vivo de atualidade</p><h3>Mais notícias. <em>Mais contexto.</em></h3><p>Explora as notícias disponíveis nas fontes ligadas. A lista cresce à medida que chegam novas publicações.</p></div><span className="news-total">{headlines.length} notícias carregadas</span></div>
         <div className="news-discovery-controls"><label className="news-search-label">Pesquisar notícias<input value={newsSearch} onChange={event=>{setNewsSearch(event.target.value);setVisibleNewsCount(12);}} placeholder="Pesquisar tema, título ou fonte…"/></label><label className="news-category-label">Categoria<select value={newsCategory} onChange={event=>{setNewsCategory(event.target.value);setVisibleNewsCount(12);}}>{newsCategories.map(item=><option key={item}>{item}</option>)}</select></label></div>
-        <div className="news-discovery-grid">{visibleHeadlines.map((item)=> <button className="news-discovery-card" key={item.link} type="button" onClick={()=>{const index=headlines.findIndex(headline=>headline.link===item.link);setActiveHeadline(index);setReaderTab("explain");setReaderOpen(true);}}>
-          {item.image ? <img src={item.image} alt="" loading="lazy"/> : <span className="news-card-art"><b>{item.category}</b><i>✳</i></span>}
-          <span className="news-card-copy"><small>{item.category} · {item.source}</small><b>{item.title}</b><em>{item.date ? new Date(item.date).toLocaleDateString("pt-PT") : "Atualidade"} · Ler e compreender <ArrowUpRight size={13}/></em></span>
+        <div className="news-discovery-grid">{featuredHeadlines.map((item)=> <button className="news-discovery-card" key={item.link} type="button" onClick={()=>{setActiveHeadline(headlines.findIndex(headline=>headline.link===item.link));setReaderOpen(true);}}>
+          {item.image ? <img src={item.image} alt={item.title} loading="lazy" onError={event => { event.currentTarget.style.display = "none"; }} /> : <span className="news-card-art"><b>{item.category}</b><i>✳</i></span>}
+          <span className="news-card-copy"><small>{item.category} · {item.source}</small><b>{item.title}</b><em>{item.date ? new Date(item.date).toLocaleDateString("pt-PT") : "Atualidade"} · Ler no Me Faça Entender <ArrowUpRight size={13}/></em></span>
         </button>)}</div>
+        {secondaryHeadlines.length > 0 && <div className="news-discovery-rail" aria-label="Mais notícias para explorar">{secondaryHeadlines.map(item=><button className="news-rail-card" key={item.link} type="button" onClick={()=>{setActiveHeadline(headlines.findIndex(headline=>headline.link===item.link));setReaderOpen(true);}}><small>{item.category} · {item.source}</small><b>{item.title}</b><span>{item.date ? new Date(item.date).toLocaleDateString("pt-PT") : "Atualidade"} · Abrir leitura</span></button>)}</div>}
         {!loading && !visibleHeadlines.length && <p className="news-state">Não encontrámos notícias com estes filtros. Experimenta outra pesquisa ou categoria.</p>}
         {visibleNewsCount < filteredHeadlines.length && <button type="button" className="news-load-more" onClick={()=>setVisibleNewsCount(count=>count+12)}>Carregar mais notícias <span>+12</span></button>}
         <p className="news-disclaimer">As notícias vêm de feeds RSS e pesquisas públicas. A disponibilidade e a quantidade dependem das fontes; os conteúdos originais pertencem aos respetivos editores.</p>
@@ -422,7 +427,7 @@ function CurrentTopicsSection() {
       <div className="discussion-topics"><div className="discussion-topics-heading"><div><p className="eyebrow">Assuntos para explorar</p><h3>Nem tudo é notícia. Tudo pode gerar uma boa pergunta.</h3></div><a href="/modo-quiz" className="text-link">Testar conhecimentos <ArrowUpRight size={15}/></a></div>
         <div className="discussion-topic-grid">{discussionPrompts.map((item,index)=><article className="discussion-topic" key={item.question}><span>{item.category} · 0{index+1}</span><h4>{item.question}</h4><p><b>Perspetiva A:</b> {item.left}</p><p><b>Perspetiva B:</b> {item.right}</p></article>)}</div>
       </div>
-      {savedArticles.length>0 && <div className="news-archive"><div><p className="eyebrow">A tua biblioteca</p><h3>Leituras guardadas</h3><small>{savedArticles.length} guardada(s) neste dispositivo</small></div><div className="news-archive-list">{savedArticles.slice(0,5).map(item=><button key={item.link} type="button" onClick={()=>{setActiveHeadline(Math.max(0,headlines.findIndex(headline=>headline.link===item.link)));setHeadlines(current=>current.some(headline=>headline.link===item.link)?current:[item,...current]);setReaderTab("explain");setReaderOpen(true);}}><span>{item.category} · {item.source}</span><b>{item.title}</b></button>)}</div></div>}
+      {savedArticles.length>0 && <div className="news-archive"><div><p className="eyebrow">A tua biblioteca</p><h3>Leituras guardadas</h3><small>{savedArticles.length} guardada(s) neste dispositivo</small></div><div className="news-archive-list">{savedArticles.slice(0,5).map(item=><button key={item.link} type="button" onClick={()=>{setActiveHeadline(Math.max(0,headlines.findIndex(headline=>headline.link===item.link)));setHeadlines(current=>current.some(headline=>headline.link===item.link)?current:[item,...current]);setReaderOpen(true);}}><span>{item.category} · {item.source}</span><b>{item.title}</b></button>)}</div></div>}
     </div>
   </section>;
 }
