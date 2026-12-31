@@ -301,13 +301,13 @@ function CurrentTopicsSection() {
           const encodedContent = item.getElementsByTagNameNS("*", "encoded")[0]?.textContent || "";
           const rawContent = encodedContent || description;
           const contentDocument = new DOMParser().parseFromString(rawContent, "text/html");
-          const summary = (contentDocument.body.textContent || "").replace(/\\s+/g, " ").trim();
+          const summary = (contentDocument.body.textContent || "").replace(/\s+/g, " ").trim();
           const articleBody = Array.from(contentDocument.querySelectorAll("p"))
-            .map(paragraph => (paragraph.textContent || "").replace(/\\s+/g, " ").trim())
+            .map(paragraph => (paragraph.textContent || "").replace(/\s+/g, " ").trim())
             .filter(paragraph => paragraph.length > 45);
           const descriptionImage = description.match(/<img[^>]+src=["']([^"']+)["']/i)?.[1];
           const candidateImage = media?.getAttribute("url") || media?.getAttribute("href") || descriptionImage;
-          const image = candidateImage && /^https?:\\/\\//i.test(candidateImage) ? candidateImage : undefined;
+          const image = candidateImage && /^https?:\/\//i.test(candidateImage) ? candidateImage : undefined;
           const publisher = item.querySelector("source")?.textContent?.trim();
           return {
             title: item.querySelector("title")?.textContent?.trim() || "",
