@@ -91,6 +91,7 @@ export default function Article() {
         </figure>
 
         <div className="article-summary-tools"><button type="button" className="article-summary-toggle" onClick={() => setShowSummary((value) => !value)}><BookOpenText size={16} /> {showSummary ? "Ocultar resumo" : "Ver resumo do artigo"}</button>{showSummary && <section className="article-summary" aria-live="polite"><h2>Resumo em poucas ideias</h2><p>{article.intro}</p><ul>{article.takeaway.map((item) => <li key={item}>{item}</li>)}</ul></section>}</div>\n\n        <article className="article-body">
+          <section className="article-learning-map" aria-label="Mapa visual de aprendizagem"><p className="eyebrow">Mapa da explicação</p><h2>Da pergunta à compreensão</h2><div className="learning-map-flow"><span><b>01</b><strong>Pergunta</strong><small>O que queremos saber?</small></span><i>→</i><span><b>02</b><strong>Contexto</strong><small>O que já sabemos?</small></span><i>→</i><span><b>03</b><strong>Explicação</strong><small>Como funciona?</small></span><i>→</i><span><b>04</b><strong>Aplicação</strong><small>Onde usamos?</small></span></div></section>
           <p className="dropcap">{article.intro}</p>
 
           {article.sections.map((section) => (
