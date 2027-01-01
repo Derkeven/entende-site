@@ -146,15 +146,9 @@ export default function Article() {
             <div className="sources">
               <b>Fontes e referências</b>
               {article.sources.map((item) => (
-                <a
-                  href={item.url}
-                  target="_blank"
-                  rel="noreferrer"
-                  key={item.url}
-                >
-                  {item.label} <ArrowUpRight size={14} />
-                </a>
+                <span key={item.url}>{item.label}</span>
               ))}
+              <small>As referências são identificadas para transparência. A leitura e a explicação ficam nesta página.</small>
             </div>
           )}
         </article></div>
