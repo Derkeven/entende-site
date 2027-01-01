@@ -811,3 +811,8 @@ html.mfe-motion-ready main>section.mfe-in-view{opacity:1;transform:translate3d(0
 .news-discovery-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
 @media(min-width:980px){.news-discovery-grid{grid-template-columns:repeat(4,minmax(0,1fr))}.news-discovery-card:first-child{grid-column:span 2;grid-row:span 2}.news-discovery-card:first-child img{max-height:420px;aspect-ratio:4/3}.news-discovery-card:first-child .news-card-copy b{font-size:clamp(18px,2vw,25px)}}
 @media(max-width:600px){.news-discovery-grid{grid-template-columns:1fr;gap:12px}.news-discovery-card img{max-height:220px}}
+
+.sources span{display:block;color:var(--muted);font-size:13px;line-height:1.5;text-decoration:none}
+.sources small{display:block;color:var(--muted);font-size:11px;line-height:1.5}
+.answer-sources span{display:inline-flex;align-items:center;color:#667085;font-size:10px;text-decoration:none}
+.answer-sources a{display:inline-flex;align-items:center;gap:5px;color:#8b632c;font-size:11px;font-weight:700;text-decoration:underline;text-underline-offset:3px}
